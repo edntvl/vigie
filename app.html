@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sentinelle perso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --fond:#03050a;--carte:#0a0e16;--carte2:#111723;--bord:#1a2130;--bord2:#263043;
+  --texte:#eef1f6;--doux:#7f8a9d;--pale:#a9b2c2;
+  --vert:#2fd17a;--rouge:#ff5d5d;--bleu:#4c8dff;--or:#f2c94c;--argent:#c9ced8;--bronze:#d39158;
+  --r:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--fond)}
+body{margin:0;min-height:100vh;color:var(--texte);font:15px/1.4 "Outfit",-apple-system,BlinkMacSystemFont,sans-serif;
+  background:radial-gradient(1200px 600px at 50% -200px,rgba(40,90,200,.22),transparent 70%),var(--fond);background-attachment:fixed}
+button{font:inherit;color:inherit}
+a{color:var(--bleu);text-decoration:none}
+.page{max-width:720px;margin:0 auto;padding-block:22px 130px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+/* en-tête */
+.entete{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px}
+.marque{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:4px;font-size:22px}
+.marque svg{width:30px;height:34px}
+.sous{color:var(--pale);font-weight:300;font-size:22px;margin-top:2px}
+.rond{width:52px;height:52px;border-radius:50%;background:var(--carte2);border:1px solid var(--bord2);display:grid;place-items:center;cursor:pointer;flex:none}
+.rond svg{width:24px;height:24px}
+.retour{width:42px;height:42px}
+.titre-page{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.titre-page h1{flex:1;text-align:center;font-weight:500;font-size:20px;margin:0 42px 0 0}
+/* sections */
+.section{display:flex;align-items:center;justify-content:space-between;margin:26px 0 12px}
+.section h2{font-size:17px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;margin:0}
+.pilule{border:1px solid var(--bord2);background:var(--carte2);border-radius:20px;padding:6px 14px;cursor:pointer;font-size:14px;white-space:nowrap;color:var(--texte)}
+.pilule.on{background:var(--texte);color:#05070c;border-color:var(--texte)}
+.puces{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.puces::-webkit-scrollbar{display:none}
+.carte{background:linear-gradient(180deg,#0c111b,#090c13);border:1px solid var(--bord);border-radius:var(--r);padding:16px}
+.carte+.carte{margin-top:12px}
+.doux{color:var(--doux)}
+.pale{color:var(--pale)}
+.vert{color:var(--vert)}.rouge{color:var(--rouge)}
+.petit{font-size:12.5px}
+.gras{font-weight:600}
+/* carrousel meilleures performances */
+.carrousel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-right:-18px;padding-right:18px;scrollbar-width:none}
+.carrousel::-webkit-scrollbar{display:none}
+.top{min-width:220px;scroll-snap-align:start;cursor:pointer;position:relative}
+.top .rang{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#14110a}
+.top .nom{margin-top:12px;font-weight:500}
+.top .stats{display:flex;gap:18px;margin-top:10px}
+.perf{font-weight:600;font-size:18px}
+/* avatars */
+.ava{border-radius:50%;display:grid;place-items:center;overflow:visible;font-weight:600;color:#fff;flex:none;position:relative;border:2px solid rgba(255,255,255,.12)}
+.ava img{position:absolute;inset:0;z-index:1}
+.ava .drap{z-index:2;position:absolute;right:-3px;bottom:-3px;font-size:13px;line-height:1}
+.logo{border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none;color:#fff}
+/* liste des personnes */
+.ligne-pers{cursor:pointer;transition:border-color .15s}
+.ligne-pers:hover,.top:hover,.op:hover{border-color:var(--bord2)}
+.lp-haut{display:flex;align-items:center;gap:12px}
+.lp-haut .nom{flex:1;font-size:19px;font-weight:500;min-width:0}
+.lp-bas{display:flex;justify-content:space-between;gap:12px;margin-top:10px;color:var(--doux)}
+.lp-bas b{color:var(--pale);font-weight:500}
+.droite{text-align:right}
+.ellipse{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.kpi{padding:14px}
+.kpis .carte+.carte{margin-top:0}
+.kpi .v{font-size:20px;font-weight:600}
+.kpi .l{font-size:12.5px;color:var(--pale);margin-top:6px}
+/* donut */
+.repart{display:flex;gap:16px;align-items:center}
+.repart svg{flex:none}
+.leg{flex:1;min-width:0}
+.leg-l{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #151b27;font-size:13px}
+.leg-l:last-child{border:none}
+.leg-l .pt{width:10px;height:10px;border-radius:3px;flex:none}
+.leg-l .n{flex:1;min-width:0}
+/* graphiques */
+.graph{width:100%;display:block}
+.bascule{display:flex;gap:4px}
+.bascule button{background:none;border:1px solid transparent;border-radius:14px;padding:3px 10px;font-size:12px;color:var(--pale);cursor:pointer}
+.bascule button.on{border-color:var(--bord2);background:var(--carte2);color:var(--texte)}
+.badge-perf{display:inline-block;border-radius:12px;padding:3px 10px;font-weight:600;font-size:13px}
+.bp-v{background:rgba(47,209,122,.18);color:var(--vert)}.bp-r{background:rgba(255,93,93,.16);color:var(--rouge)}
+/* opérations */
+.op{display:flex;align-items:center;gap:12px;cursor:pointer}
+.op .mil{flex:1;min-width:0}
+.sens{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:600}
+.s-a{background:rgba(47,209,122,.14);color:var(--vert)}.s-v{background:rgba(255,93,93,.14);color:var(--rouge)}.s-x{background:#1c2331;color:var(--pale)}
+.det{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #151b27}
+.det:last-child{border:none}
+.det .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#122033;color:var(--bleu);flex:none}
+.det .k{flex:1;color:var(--pale)}
+.det .v{font-weight:600;text-align:right}
+.nouveau{display:inline-block;background:var(--bleu);color:#fff;border-radius:8px;font-size:10.5px;padding:1px 6px;font-weight:600;vertical-align:middle;margin-left:6px}
+.etoile{cursor:pointer;color:#3b4456;font-size:22px;line-height:1;user-select:none;background:none;border:none;padding:0}
+.etoile.on{color:var(--or)}
+.recherche{width:100%;background:var(--carte2);border:1px solid var(--bord2);border-radius:16px;padding:14px 16px;color:var(--texte);font:inherit;font-size:16px;outline:none}
+.recherche:focus{border-color:var(--bleu)}
+.vide{color:var(--doux);text-align:center;padding:26px 10px}
+.plus{display:block;margin:14px auto 0}
+.note{color:var(--doux);font-size:12px;line-height:1.5;margin-top:26px}
+/* barre du bas */
+.barre-bas{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;padding:7px;border-radius:40px;
+  background:rgba(225,230,240,.16);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.14);z-index:20}
+.barre-bas button{display:flex;align-items:center;border:none;background:rgba(255,255,255,.06);border-radius:30px;height:52px;min-width:50px;justify-content:center;padding:0 14px;cursor:pointer;color:#e9edf5;
+  transition:background .25s ease,padding .35s cubic-bezier(.2,.9,.3,1.2),transform .25s cubic-bezier(.2,.9,.3,1.4),box-shadow .25s}
+.barre-bas button.on{background:#0b1430;padding:0 18px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.barre-bas svg{width:22px;height:22px;flex:none;transition:transform .3s cubic-bezier(.2,.9,.3,1.5)}
+.barre-bas .lab{display:inline-block;font-size:17px;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;margin-left:0;
+  transition:max-width .35s cubic-bezier(.2,.9,.3,1),opacity .25s ease,margin-left .35s ease}
+.barre-bas button.on .lab{max-width:120px;opacity:1;margin-left:8px}
+.barre-bas button:active{transform:scale(.94)}
+@media (hover:hover){
+  .barre-bas button:hover{background:rgba(255,255,255,.16);padding:0 18px;transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+  .barre-bas button.on:hover{background:#0f1a3d}
+  .barre-bas button:hover .lab{max-width:120px;opacity:1;margin-left:8px}
+  .barre-bas button:hover svg{transform:scale(1.12) rotate(-6deg)}
+  .barre-bas:hover button.on:not(:hover){padding:0 14px}
+  .barre-bas:hover button.on:not(:hover) .lab{max-width:0;opacity:0;margin-left:0}
+}
+@media (max-width:440px){.barre-bas{gap:4px;padding:6px}.barre-bas button,.barre-bas button.on{min-width:46px;height:48px;padding:0 12px}
+  .barre-bas button.on .lab{max-width:0;opacity:0;margin-left:0}.barre-bas button.on{background:#0b1430;box-shadow:inset 0 0 0 1.5px rgba(120,160,255,.45)}}
+@media (prefers-reduced-motion:reduce){.barre-bas button,.barre-bas svg,.barre-bas .lab{transition:none}.barre-bas button:hover{transform:none}.barre-bas button:hover svg{transform:none}}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--carte2);border:1px solid var(--bord2);border-radius:14px;padding:10px 16px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.vu{opacity:1}
+details.repli>summary{list-style:none;cursor:pointer;user-select:none}
+details.repli>summary::-webkit-details-marker{display:none}
+details.repli>summary .chev{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--carte2);border:1px solid var(--bord2);margin-left:8px;transition:transform .3s cubic-bezier(.2,.9,.3,1.2),background .2s}
+details.repli>summary:hover .chev{background:#1a2333}
+details.repli[open]>summary .chev{transform:rotate(90deg)}
+details.repli[open]>*:not(summary){animation:deplie .3s ease}
+@keyframes deplie{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.pastille{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--rouge)}
+.barre-bas button{position:relative}
+.barre-poids{height:5px;background:#151b27;border-radius:3px;overflow:hidden;margin-top:6px}
+.barre-poids i{display:block;height:100%;border-radius:3px}
+@media (max-width:520px){.page{padding-block:18px 120px}.marque{font-size:19px;letter-spacing:3px}.sous{font-size:19px}.lp-haut .nom{font-size:17px}.kpi .v{font-size:17px}.repart{flex-direction:column;align-items:stretch}.repart svg{align-self:center}}
+</style>
+</head>
+<body>
+<div class="page" id="page"></div>
+<nav class="barre-bas" id="barre"></nav>
+<div class="toast" id="toast"></div>
+
+<script src="data/donnees.js"></script>
+<script src="data/cours.js"></script>
+<script>
+"use strict";
+const D = window.SENTINELLE, C = window.COURS || {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf = (v, d=0) => v==null ? "—" : v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const arg = (v, dev="$") => { if(v==null) return "—"; const a=Math.abs(v);
+  const s = a>=1e9 ? nf(v/1e9,1)+" Md" : a>=1e6 ? nf(v/1e6,1)+" M" : a>=1e3 ? nf(v/1e3,0)+" k" : nf(v,0);
+  return dev==="$" ? "$"+s : s+" "+dev; };
+const pct = (v, d=2) => v==null ? "—" : (v>0?"+":"")+nf(v*100,d)+" %";
+const cl = v => v==null ? "" : v>=0 ? "vert" : "rouge";
+const dt = (s, long) => s ? new Date(s+"T12:00").toLocaleDateString("fr-FR", long ? {day:"numeric",month:"long",year:"numeric"} : {day:"2-digit",month:"short",year:"2-digit"}) : "—";
+const devise = d => /euro|eur/i.test(d||"") ? "€" : /livre|gbp|gbx/i.test(d||"") ? "£" : /dollar|usd/i.test(d||"")||!d ? "$" : /chf|franc/i.test(d) ? "CHF" : d;
+const devOp = x => x.source==="amf" ? devise(x.devise||"Euro") : "$";
+function lire(k, d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch(e){ return d } }
+function ecrire(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} }
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("vu"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("vu"),2600); }
+
+if(!D){ $("#page").innerHTML = `<div class="carte vide" style="margin-top:40px">Pas encore de données.<br><br>Double-cliquer sur <b>lancer.command</b> dans le dossier sentinelle.</div>`; throw new Error("pas de données"); }
+
+const NOUV = new Set(D.nouveaux||[]);
+let fav = lire("sentinelle-fav2", {pers:[], tk:[]});
+const cfg = D.config;
+// partie personnelle (liste d'actifs, rappel de règles) : jamais publiée, gardée sur cet appareil après import d'un code
+const PERSO = lire("vigie-perso", null);
+if(PERSO && Array.isArray(PERSO.a)) cfg.mes_actifs = PERSO.a;
+cfg.mes_actifs = cfg.mes_actifs || [];
+const REGLES = (PERSO && PERSO.r && PERSO.r.detenu) ? PERSO.r : (cfg.regles || null);
+function importerPerso(code){
+  try{
+    const b = atob(code.trim().replace(/-/g,"+").replace(/_/g,"/"));
+    const o = JSON.parse(decodeURIComponent(escape(b)));
+    if(!Array.isArray(o.a)) throw new Error("format");
+    ecrire("vigie-perso", o); return true;
+  }catch(e){ return false; }
+}
+
+// ---------- modèle : opérations et personnes
+const OPS = [...D.congres, ...D.form4, ...D.amf].filter(x => !x.illisible);
+const horsAction = x => x.source==="amf" && !/^(action|share|ordinary|titre)/i.test(x.instrument||"");
+const estA = x => /achat/.test(x.sens||"") && !horsAction(x), estV = x => /vente/.test(x.sens||"") && !horsAction(x);
+// montants : milieu de fourchette pour le Congrès ; les lignes AMF hors euros ne sont pas additionnées aux euros
+const montant = x => x.source==="congres" ? (x.montant_min==null?0:x.montant_max?(x.montant_min+x.montant_max)/2:x.montant_min)
+  : (x.source==="amf" && devOp(x)!=="€") ? 0 : (x.valeur||0);
+const SRC = {congres:{lib:"Congrès", org:"U.S. House of Representatives", drap:"🇺🇸"}, form4:{lib:"Initié", org:"", drap:"🇺🇸"}, amf:{lib:"Dirigeant", org:"", drap:"🇫🇷"}};
+function nomPropre(p){ const m=/^(.*?)\s*personne morale liée à\s*(.+)$/i.exec(p||""); return m ? m[2].trim() : (p||"").trim(); }
+function joli(n){ // « Newstead Jennifer » (SEC) et « PALUEL-MARMONT » -> casse lisible
+  return n.split(/\s+/).map(w => w.length>2 && w===w.toUpperCase() ? w[0]+w.slice(1).toLowerCase() : w).join(" ");
+}
+const PERS = new Map();
+const sansTitre = n => n.replace(/\b(Mr|Mrs|Ms|Dr|Hon)\.?\s+/g,"").replace(/\s+/g," ").trim();
+const sansAcc = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+for(const x of OPS){
+  const nom = sansTitre(joli(nomPropre(x.personne)));
+  const cle = x.source==="congres" ? `congres|${x.etat||""}|${sansAcc(nom.split(" ").pop()).toLowerCase()}` : x.source+"|"+sansAcc(nom).toLowerCase();
+  x.cle = cle;
+  let p = PERS.get(cle);
+  if(!p){ p = {cle, nom, source:x.source, ops:[], role:"", org:""}; PERS.set(cle, p); }
+  if((D.photos||{})[(x.personne||"").toLowerCase()] && !(D.photos||{})[p.nom.toLowerCase()]) p.nomPhoto = x.personne;
+  if(nom.length < p.nom.length && x.source==="congres") p.nom = nom;  // « John McGuire » plutôt que « John J Mr McGuire »
+  p.ops.push(x);
+}
+for(const p of PERS.values()){
+  p.ops.sort((a,b)=>(b.date_publication||"").localeCompare(a.date_publication||"") || (b.date_op||"").localeCompare(a.date_op||""));
+  const d = p.ops[0];
+  if(p.source==="congres"){ p.role="Congrès"; p.org="U.S. House of Representatives"+(d.etat?" · "+d.etat:""); }
+  else { p.role = (d.role||SRC[p.source].lib).split(",")[0]; p.org = joli(d.actif||""); }
+  // une décision = un titre acheté un jour donné (plusieurs lignes du même jour ne comptent qu'une fois)
+  const vusDec = new Set();
+  const achats = p.ops.filter(x=>estA(x) && x.perf_publication!=null).filter(x=>{ const k=(x.symbole||x.actif)+"|"+x.date_publication; if(vusDec.has(k)) return false; vusDec.add(k); return true; });
+  p.nbMesures = achats.length;
+  p.perf = achats.length ? achats.reduce((s,x)=>s+x.perf_publication,0)/achats.length : null;
+  const comp = achats.filter(x=>x.ecart_indice!=null);
+  p.nbComp = comp.length;
+  p.ecart = comp.length ? comp.reduce((s,x)=>s+x.ecart_indice,0)/comp.length : null;
+  p.perfIndice = comp.length ? comp.reduce((s,x)=>s+x.perf_indice,0)/comp.length : null;
+  p.battus = comp.filter(x=>x.ecart_indice>0).length;
+  p.indice = p.source==="amf" ? "CAC 40" : "S&P 500";
+  p.volume = p.ops.reduce((s,x)=>s+montant(x),0);
+  p.devise = p.source==="amf" ? "€" : "$";
+  if(p.nomPhoto && !(D.photos||{})[p.nom.toLowerCase()]) (D.photos ||= {})[p.nom.toLowerCase()] = D.photos[p.nomPhoto.toLowerCase()];
+  p.titres = new Set(p.ops.map(x=>x.ticker||x.actif)).size;
+  p.dernier = d;
+  p.nouveau = p.ops.some(x=>NOUV.has(x.id));
+}
+const LISTE = [...PERS.values()];
+const suivi = p => fav.pers.includes(p.cle) || cfg.personnes_suivies.some(s => p.nom.toLowerCase().includes(s.toLowerCase()));
+// classement : d'abord ceux qui battent le plus le marché, pas seulement ceux dont le titre a monté
+const trierPerf = (a,b) => (b.ecart??-9) - (a.ecart??-9) || (b.perf??-9) - (a.perf??-9) || b.ops.length - a.ops.length;
+const pts = e => e==null ? "—" : (e>0?"+":"")+nf(e*100,1)+" pts";
+
+// ---------- nouveau depuis ta dernière visite (mémorisé sur cet appareil, stockage du navigateur)
+// « cur » = données vues à la visite en cours ; « ref » = celles de la visite précédente (changent quand une nouvelle collecte arrive).
+// Pour rester léger : date de publication la plus récente + identifiants des 7 derniers jours seulement.
+// Sans mémoire (premier passage, stockage effacé) : repli sur « nouveau depuis la dernière collecte ».
+const VISITE = (() => {
+  const max = OPS.reduce((m,x)=>(x.date_publication||"")>m?x.date_publication:m, "");
+  const bas = max ? new Date(new Date(max+"T12:00")-7*864e5).toISOString().slice(0,10) : "";
+  const instant = {maj:D.maj, max, bas, ids:OPS.filter(x=>(x.date_publication||"")>=bas).map(x=>x.id)};
+  const v = lire("sentinelle-visite", null);
+  let ref = null;
+  if(!v || !v.cur) ecrire("sentinelle-visite", {cur:instant, ref:null});
+  else if(v.cur.maj !== D.maj){ ref = v.cur; ecrire("sentinelle-visite", {cur:instant, ref}); }
+  else ref = v.ref;
+  if(!ref || !ref.max) return {memoire:false, set:NOUV, depuis:null};
+  const vus = new Set(ref.ids||[]);
+  const set = new Set(OPS.filter(x => { const d = x.date_publication||""; return d>ref.max || (d>=ref.bas && !vus.has(x.id)); }).map(x=>x.id));
+  return {memoire:true, set, depuis:ref.maj};
+})();
+const estNouv = x => VISITE.set.has(x.id);
+const libNouv = () => VISITE.memoire ? `depuis ta visite du ${new Date(VISITE.depuis).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}` : "depuis la dernière collecte";
+const badgeNouv = n => n ? `<span class="nouveau">${n} nouv.</span>` : "";
+
+// ---------- éléments visuels
+const PALETTE = [["#6b5cff","#3a2fb8"],["#1fbf8f","#0f6e55"],["#3d8bff","#1d4fb0"],["#ff7a6b","#b23f33"],["#f2b84c","#a46d10"],["#c25cff","#7a24b0"],["#23b5d3","#0f6b80"],["#ff5c9a","#a3245a"]];
+const hash = s => [...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0, 7);
+function avatar(nom, taille=52, drap=""){
+  const [a,b] = PALETTE[hash(nom)%PALETTE.length];
+  const ini = nom.split(/\s+/).filter(w=>/^[A-Za-zÀ-ÿ]/.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join("");
+  const ph = (D.photos||{})[nom.toLowerCase()];
+  const fondu = ph ? `<img src="${esc(ph)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%;border-radius:50%" onerror="this.remove()">` : "";
+  return `<div class="ava" style="width:${taille}px;height:${taille}px;font-size:${taille*.36}px;background:linear-gradient(135deg,${a},${b})"><span style="position:absolute">${esc(ini)}</span>${fondu}${drap?`<span class="drap">${drap}</span>`:""}</div>`;
+}
+function logo(tk, nom, taille=40){
+  const lab = (tk || (nom||"?").replace(/[^A-Za-z]/g,"").slice(0,3)).slice(0,4).toUpperCase();
+  const [a,b] = PALETTE[hash(lab)%PALETTE.length];
+  return `<div class="logo" style="width:${taille}px;height:${taille}px;background:linear-gradient(135deg,${a}33,${b}55);border:1px solid ${a}66;color:${a};font-size:${lab.length>3?10:12}px">${esc(lab)}</div>`;
+}
+const sensTag = x => `<span class="sens ${estA(x)?"s-a":estV(x)?"s-v":"s-x"}">${esc(x.sens)}</span>`;
+const etoile = (type, val) => `<button class="etoile ${fav[type].includes(val)?"on":""}" data-fav="${type}" data-val="${esc(val)}" title="Suivre">★</button>`;
+const ICONES = {
+  maison:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+  loupe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  fonds:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 21h18M5 21V10m14 11V10M9 21v-7m6 7v-7M2 10l10-6 10 6z"/></svg>',
+  cloche:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+  porte:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M16 13.5h2M3 10h18M7 7V5.5A1.5 1.5 0 0 1 8.5 4h7A1.5 1.5 0 0 1 17 5.5V7"/></svg>',
+  chevron:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+  euro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M17.5 6.5A7 7 0 1 0 17.5 17.5"/><path d="M4 10h9M4 14h9"/></svg>',
+  maj:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 12a8 8 0 0 1-14.2 5M4 12a8 8 0 0 1 14.2-5"/><path d="M18.5 3v4h-4M5.5 21v-4h4"/></svg>',
+  retour:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg>',
+  cal:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/></svg>',
+  argent:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>',
+  horloge:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+};
+const marque = `<svg viewBox="0 0 30 34" fill="none"><path d="M15 1 28 6v10c0 8.5-5.6 14.3-13 17C7.6 30.3 2 24.5 2 16V6z" stroke="#eef1f6" stroke-width="2"/><path d="M9 17l4 4 8-9" stroke="#2fd17a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+// courbe en aire (SVG)
+function aire(points, {h=150, axe=true, marques=[], fmt=v=>nf(v,2)}={}){
+  if(points.length<2) return `<div class="vide petit">Pas assez de cours pour tracer.</div>`;
+  const W=Math.max(260, Math.min(680, (document.querySelector(".page")?.clientWidth||400)-(axe?70:180))), H=h, g=axe?54:0, ys=points.map(p=>p[1]);
+  let mn=Math.min(...ys), mx=Math.max(...ys); if(mn===mx){mn-=1;mx+=1;} const pad=(mx-mn)*.08; mn-=pad; mx+=pad;
+  const X = i => g + i*(W-g-4)/(points.length-1), Y = v => 6 + (H-14)*(1-(v-mn)/(mx-mn));
+  const haut = ys[ys.length-1] >= ys[0];
+  const col = haut ? "#2fd17a" : "#ff5d5d", id = "g"+Math.random().toString(36).slice(2,8);
+  const line = points.map((p,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
+  const grads = axe ? [0,.5,1].map(t=>{const v=mn+(mx-mn)*(1-t), y=Y(v); return `<line x1="${g}" x2="${W}" y1="${y}" y2="${y}" stroke="#1d2533" stroke-dasharray="3 4"/><text x="${g-6}" y="${y+4}" text-anchor="end" fill="#7f8a9d" font-size="11">${esc(fmt(v))}</text>`}).join("") : "";
+  const mk = marques.map(m=>{ const i=points.findIndex(p=>p[0]>=m.d); if(i<0) return ""; const x=X(i);
+    return `<line x1="${x}" x2="${x}" y1="4" y2="${H}" stroke="${m.c}" stroke-dasharray="3 3"/><text x="${Math.min(x+4,W-60)}" y="14" fill="${m.c}" font-size="11">${esc(m.l)}</text>`; }).join("");
+  return `<svg class="graph" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${h}px">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".45"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+    ${grads}<path d="${line}L${X(points.length-1)},${H}L${X(0)},${H}Z" fill="url(#${id})"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.2" vector-effect="non-scaling-stroke"/>${mk}</svg>`;
+}
+function donut(parts, total, centre, sous){
+  const R=62, r=40, cx=74, cy=74; let a=-Math.PI/2; const t = parts.reduce((s,p)=>s+p.v,0)||1;
+  const arcs = parts.map(p=>{ const da=p.v/t*Math.PI*2, a2=a+da, big=da>Math.PI?1:0;
+    const pt=(rr,an)=>[cx+rr*Math.cos(an),cy+rr*Math.sin(an)];
+    const [x1,y1]=pt(R,a),[x2,y2]=pt(R,a2),[x3,y3]=pt(r,a2),[x4,y4]=pt(r,a);
+    const d = da>=Math.PI*2-1e-6 ? `M${cx-R},${cy}a${R},${R} 0 1,0 ${2*R},0a${R},${R} 0 1,0 ${-2*R},0M${cx-r},${cy}a${r},${r} 0 1,1 ${2*r},0a${r},${r} 0 1,1 ${-2*r},0` :
+      `M${x1},${y1}A${R},${R} 0 ${big} 1 ${x2},${y2}L${x3},${y3}A${r},${r} 0 ${big} 0 ${x4},${y4}Z`;
+    a=a2; return `<path d="${d}" fill="${p.c}" fill-rule="evenodd"/>`; }).join("");
+  return `<svg width="148" height="148" viewBox="0 0 148 148">${arcs}<circle cx="${cx}" cy="${cy}" r="${r-1}" fill="#05070c"/>
+    <text x="${cx}" y="${cy+2}" text-anchor="middle" fill="#eef1f6" font-size="15" font-weight="600">${esc(centre)}</text><text x="${cx}" y="${cy+17}" text-anchor="middle" fill="#7f8a9d" font-size="9">${esc(sous)}</text></svg>`;
+}
+const COUL = ["#7b5cff","#2fd17a","#4c8dff","#ff8a7a","#f2c94c","#23b5d3","#5b6475"];
+
+// ---------- calculs de performance
+function serie(sym){ const s=C[sym]; return s && s.d.length ? s : null; }
+function idx(s, jour){ let lo=0, hi=s.d.length; while(lo<hi){ const m=(lo+hi)>>1; if(s.d[m]<jour) lo=m+1; else hi=m; } return lo; }
+function joursBourse(s, depuis){ return s ? s.d.length - idx(s, depuis) - 1 : 0; }
+function copie(p){ // portefeuille « copieur » : même somme investie à chaque achat publié
+  const achats = p.ops.filter(x=>estA(x) && x.symbole && serie(x.symbole) && x.date_prix_publication);
+  if(!achats.length) return [];
+  const debut = achats.reduce((m,x)=>x.date_prix_publication<m?x.date_prix_publication:m, "9999");
+  const jours = [...new Set(achats.flatMap(x=>{ const s=serie(x.symbole); return s.d.slice(idx(s,debut)); }))].sort();
+  return jours.map(j => {
+    let somme=0, n=0;
+    for(const x of achats){ if(x.date_prix_publication>j) continue; const s=serie(x.symbole); let i=idx(s,j); if(i>=s.d.length||s.d[i]>j) i--; if(i<0) continue; somme+=s.c[i]/x.prix_publication; n++; }
+    return [j, n ? (somme/n-1)*100 : 0];
+  });
+}
+function couper(points, plage){
+  if(!plage) return points;
+  const j = new Date(Date.now()-plage*864e5).toISOString().slice(0,10);
+  const r = points.filter(p=>p[0]>=j); return r.length>1 ? r : points.slice(-2);
+}
+
+// ---------- routes
+let etat = lire("sentinelle-etat2", {filtre:"tous", plageP:0, plageT:30, montrer:20});
+const sauver = () => ecrire("sentinelle-etat2", etat);
+// navigation : par l'adresse (#/…) en local ; en mémoire une fois publiée (claude.ai ne transmet pas les #/chemins)
+const ADRESSE = (/^(localhost|127\.0\.0\.1|)$/.test(location.hostname) || /\.github\.io$/.test(location.hostname)) && !/[?&]memoire\b/.test(location.search);
+let ROUTE = ADRESSE ? (location.hash || "#/") : "#/";
+const PILE = [];
+const routeActuelle = () => ADRESSE ? (location.hash || "#/") : ROUTE;
+function aller(h){ if(ADRESSE){ location.hash = h; return; } PILE.push(ROUTE); ROUTE = h; rendre(); }
+function reculer(){ if(ADRESSE){ if(history.length>1) history.back(); else location.hash = "#/"; return; } ROUTE = PILE.pop() || "#/"; rendre(); }
+window.addEventListener("hashchange", () => { if(ADRESSE) rendre(); });
+document.addEventListener("click", e => {
+  const f = e.target.closest("[data-fav]");
+  if(f){ e.stopPropagation(); const t=f.dataset.fav, v=f.dataset.val; fav[t] = fav[t].includes(v) ? fav[t].filter(x=>x!==v) : [...fav[t], v];
+    ecrire("sentinelle-fav2", fav); toast(fav[t].includes(v) ? "Ajouté à ta liste" : "Retiré de ta liste"); rendre(); return; }
+  const l = e.target.closest("[data-go]"); if(l){ aller(l.dataset.go); }
+});
+
+function barre(){
+  const r = (routeActuelle().slice(2).split("/")[0]) || "";
+  const actif = {"":"accueil", p:"accueil", op:"accueil", pea:"pea", actifs:"actifs", recherche:"recherche", titre:"recherche", fonds:"fonds", alertes:"alertes"}[r] || "accueil";
+  const nbNouv = OPS.filter(x=>NOUV.has(x.id)).length;
+  const pastille = id => actif===id ? false : id==="alertes" ? nbNouv>0 : id==="actifs" ? nouvActifs().size>0 : id==="pea" ? nouvPea().length>0 : false;
+  const b = (id, ic, lab, go) => `<button class="${actif===id?"on":""}" data-go="${go}" aria-label="${lab}">${ICONES[ic]}<span class="lab">${lab}</span>${pastille(id)?'<span class="pastille"></span>':""}</button>`;
+  $("#barre").innerHTML = b("accueil","maison","Accueil","#/") + b("actifs","porte","Mes actifs","#/actifs") + b("pea","euro","PEA","#/pea") + b("recherche","loupe","Recherche","#/recherche") + b("fonds","fonds","Fonds","#/fonds") + b("alertes","cloche","Alertes","#/alertes");
+}
+function entete(sous){
+  return `<div class="entete"><div><div class="marque">${marque}SENTINELLE</div><div class="sous">${esc(sous)}</div></div>
+    <button class="rond" id="maj" title="Mettre à jour">${ICONES.maj}</button></div>`;
+}
+function retour(titre){ return `<div class="titre-page"><button class="rond retour" onclick="reculer()">${ICONES.retour}</button><h1>${esc(titre)}</h1></div>`; }
+function brancherMaj(){ const b=$("#maj"); if(b) b.onclick = () => { toast("Dernière collecte : "+new Date(D.maj).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})+" · automatique chaque matin à 8 h 30"); setTimeout(()=>location.reload(), 1200); }; }
+
+// ---------- écrans
+function carteTop(p, i){
+  const rc = ["var(--or)","var(--argent)","var(--bronze)"][i] || "#2a3242";
+  return `<div class="carte top" data-go="#/p/${encodeURIComponent(p.cle)}">
+    <div class="rang" style="background:${rc};${i>2?"color:#cfd5df":""}">${i+1}</div>
+    ${avatar(p.nom, 60, SRC[p.source].drap)}
+    <div class="nom ellipse">${esc(p.nom)}</div><div class="doux petit ellipse">${esc(p.role)}</div>
+    <div class="stats"><div><div class="perf ${cl(p.perf)}">${pct(p.perf)}</div><div class="doux petit">Perf. moy.</div></div>
+    <div><div class="perf ${cl(p.ecart)}">${pts(p.ecart)}</div><div class="doux petit">vs ${p.indice}</div></div></div></div>`;
+}
+function lignePers(p){
+  const d = p.dernier;
+  return `<div class="carte ligne-pers" data-go="#/p/${encodeURIComponent(p.cle)}">
+    <div class="lp-haut">${avatar(p.nom, 48, SRC[p.source].drap)}<div class="nom ellipse">${esc(p.nom)}${p.nouveau?'<span class="nouveau">nouveau</span>':""}</div>
+      <div class="droite"><div class="perf ${cl(p.perf)}">${pct(p.perf)}</div><div class="doux petit">${p.nbMesures?(p.ecart!=null?`<span class="${cl(p.ecart)}">${pts(p.ecart)}</span> vs ${p.indice} · ${p.nbMesures} achat${p.nbMesures>1?"s":""}`:`Perf. moy. (${p.nbMesures} achat${p.nbMesures>1?"s":""})`):"Pas d'achat mesurable"}</div></div></div>
+    <div class="lp-bas"><div style="min-width:0"><div class="ellipse">${esc(p.role)} · ${esc(p.org)}</div>
+      <div class="ellipse">Dernier actif : <b>${esc(joli(d.actif||""))}${d.ticker?` (${esc(d.ticker)})`:""}</b></div></div>
+      <div class="droite"><div class="pale" style="font-size:17px">${p.ops.length}</div><div>Opérations</div></div></div></div>`;
+}
+function signaux(jours=30){
+  const lim = new Date(Date.now()-jours*864e5).toISOString().slice(0,10), m={};
+  for(const x of OPS){ if(!x.ticker || (x.date_publication||"")<lim || x.plan_10b5_1 || x.source==="amf") continue;
+    const e = m[x.ticker] ||= {tk:x.ticker, nom:x.actif, sym:x.symbole, a:new Set(), v:new Set()}; if(estA(x)) e.a.add(x.cle); else if(estV(x)) e.v.add(x.cle); }
+  return Object.values(m).filter(e=>e.a.size>=2).sort((a,b)=>b.a.size-a.a.size||a.v.size-b.v.size).slice(0,6);
+}
+function vueAccueil(){
+  const mesur = LISTE.filter(p=>p.nbComp>=5).sort(trierPerf).slice(0,10);  // au moins 5 décisions d'achat : moins de place pour le hasard
+  const F = {tous:"Toutes", suivies:"Suivies", congres:"Élus US", form4:"Initiés US", amf:"Dirigeants FR"};
+  let l = LISTE.filter(p => etat.filtre==="tous" || (etat.filtre==="suivies" ? suivi(p) : p.source===etat.filtre)).sort(trierPerf);
+  const sig = signaux();
+  $("#page").innerHTML = entete("Personnes suivies") +
+    `<div class="section"><h2>Meilleures performances</h2><button class="pilule" data-go="#/recherche">Tout voir ›</button></div>
+     <div class="carrousel">${mesur.map(carteTop).join("") || `<div class="carte vide" style="flex:1">Pas encore assez d'achats chiffrés.</div>`}</div>
+     ${sig.length?`<div class="section"><h2>Achats groupés · 30 j</h2></div><div class="carte">${sig.map(e=>{const s=serie(e.sym), v=s?s.c[s.c.length-1]:null;
+       return `<div class="op det" data-go="#/titre/${encodeURIComponent(e.tk)}">${logo(e.tk,e.nom,38)}<div class="mil"><div class="gras">${esc(e.tk)} <span class="doux petit">${esc(joli(e.nom||"").slice(0,32))}</span></div>
+       <div class="petit"><span class="vert">${e.a.size} acheteurs</span>${e.v.size?` · <span class="rouge">${e.v.size} vendeurs</span>`:""}</div></div><div class="droite petit pale">${v?nf(v,2)+" "+devise(s.v):""}</div></div>`}).join("")}</div>`:""}
+     <div class="section"><h2>Toutes les personnes</h2><span class="doux petit">${l.length}</span></div>
+     <div class="puces" style="margin-bottom:12px">${Object.entries(F).map(([k,v])=>`<button class="pilule ${etat.filtre===k?"on":""}" data-filtre="${k}">${v}</button>`).join("")}</div>
+     ${l.slice(0, etat.montrer).map(lignePers).join("") || `<div class="carte vide">Personne ici. Ajoute des personnes avec ★ sur leur fiche.</div>`}
+     ${l.length>etat.montrer?`<button class="pilule plus" id="plus">Afficher plus</button>`:""}
+     <p class="note">Perf. moy. = évolution moyenne du cours depuis la <b>publication</b> de chaque achat (le premier jour où le public pouvait le suivre). « pts vs S&P 500 / CAC 40 » = ce qu'il a fait de mieux ou de moins bien que le marché sur les mêmes périodes : c'est ce chiffre qui classe les meilleures performances. Données officielles : Chambre des représentants US, SEC, AMF. Cours : Yahoo Finance. Portraits : Congrès des États-Unis (domaine public) et Wikipédia (CC BY-SA). Outil d'information, pas un conseil.</p>`;
+  document.querySelectorAll("[data-filtre]").forEach(b=>b.onclick=()=>{ etat.filtre=b.dataset.filtre; etat.montrer=20; sauver(); vueAccueil(); });
+  const pl=$("#plus"); if(pl) pl.onclick=()=>{ etat.montrer+=30; sauver(); vueAccueil(); };
+  brancherMaj();
+}
+
+function ligneOp(x, avecPers){
+  const p = PERS.get(x.cle);
+  return `<div class="carte op" data-go="#/op/${encodeURIComponent(x.id)}">
+    ${avecPers ? avatar(p.nom, 42, SRC[x.source].drap) : logo(x.ticker, x.actif, 42)}
+    <div class="mil"><div class="ellipse gras">${avecPers?esc(p.nom):esc(x.ticker||joli(x.actif||""))}${!avecPers&&x.ticker?` <span class="doux petit" style="font-weight:400">${esc(joli(x.actif||"").slice(0,30))}</span>`:""} ${estNouv(x)?'<span class="nouveau">nouveau</span>':""}</div>
+      <div class="petit doux ellipse">${sensTag(x)} ${avecPers?esc(x.ticker||joli(x.actif||""))+" · ":""}${x.source==="congres"?montantCongres(x):arg(x.valeur, devOp(x))} · publié le ${dt(x.date_publication)}${alerteOp(x)}</div></div>
+    <div class="droite"><div class="gras ${cl(x.perf_publication)}">${pct(x.perf_publication,1)}</div><div class="doux petit">depuis publ.</div></div></div>`;
+}
+function montantCongres(x){ return x.montant_min==null ? "montant ?" : x.montant_max===x.montant_min ? arg(x.montant_min) : x.montant_max ? `${arg(x.montant_min)} – ${arg(x.montant_max)}` : `> ${arg(x.montant_min)}`; }
+const alerteOp = x => (x.date_a_verifier?` <span class="sens s-x" title="Date d'opération incohérente dans le document officiel">date à vérifier</span>`:"")
+  + (x.prix_a_verifier?` <span class="sens s-x" title="Prix déclaré très éloigné du cours du jour">prix à vérifier</span>`:"")
+  + (x.issue_plan&&estV(x)?` <span class="sens s-x" title="Vente d'actions issues d'un plan d'options ou d'actions gratuites">issue d'un plan</span>`:"");
+
+function vuePersonne(cle){
+  const p = PERS.get(cle); if(!p){ $("#page").innerHTML = retour("Introuvable"); return; }
+  // répartition : montants achetés moins vendus par titre
+  const net = {}; for(const x of p.ops){ const k=x.ticker||joli(x.actif||"?"); net[k] = (net[k]||{v:0,nom:x.actif,tk:x.ticker}); if(estA(x)) net[k].v += montant(x); }
+  const parts = Object.entries(net).filter(([,e])=>e.v>0).sort((a,b)=>b[1].v-a[1].v);
+  const totA = parts.reduce((s,[,e])=>s+e.v,0);
+  const top = parts.slice(0,4).map(([k,e],i)=>({k, nom:e.nom, tk:e.tk, v:e.v, c:COUL[i]}));
+  if(parts.length>4) top.push({k:"Autres", nom:"", v:parts.slice(4).reduce((s,[,e])=>s+e.v,0), c:COUL[6]});
+  const pts = couper(copie(p), etat.plageP);
+  const finale = pts.length ? pts[pts.length-1][1]/100 : null;
+  $("#page").innerHTML = retour(p.nom) +
+    `<div class="carte" style="display:flex;align-items:center;gap:14px">${avatar(p.nom,58,SRC[p.source].drap)}
+      <div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:500">${esc(p.nom)}</div><div class="doux petit">${esc(p.role)} · ${esc(p.org)}</div>
+      <div class="doux petit">Suivi depuis le ${dt(p.ops[p.ops.length-1].date_publication)}</div></div>${etoile("pers", p.cle)}</div>
+    <div class="kpis"><div class="carte kpi"><div class="v">${p.ops.length}</div><div class="l">Opérations déclarées</div></div>
+      <div class="carte kpi"><div class="v">${arg(p.volume, p.devise)}</div><div class="l">Volume échangé</div></div>
+      <div class="carte kpi"><div class="v ${cl(p.perf)}">${pct(p.perf)}</div><div class="l">Rendement moy. depuis publication</div></div></div>
+    ${carteHistorique(p)}
+    <div class="section"><h2>Répartition des achats</h2></div>
+    <div class="carte">${top.length ? `<div class="repart">${donut(top, totA, arg(totA,p.devise), "achats déclarés")}
+      <div class="leg"><div class="leg-l doux petit"><span class="n">Titres</span><span>% des achats</span></div>${top.map(t=>`<div class="leg-l" ${t.tk?`data-go="#/titre/${encodeURIComponent(t.tk)}" style="cursor:pointer"`:""}><span class="pt" style="background:${t.c}"></span><span class="n ellipse">${esc(t.tk?t.tk+" · "+joli(t.nom||""):t.k)}</span><span style="color:${t.c}">${nf(t.v/totA*100,1)} %</span></div>`).join("")}</div></div>` : `<div class="vide">Aucun achat déclaré.</div>`}</div>
+    <div class="section"><h2>Aperçu des performances</h2></div>
+    <div class="carte">${pts.length>1 ? `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span class="badge-perf ${finale>=0?"bp-v":"bp-r"}">${pct(finale)}</span><span class="petit pale" style="flex:1">Copie de ses achats, même somme à chaque publication</span>
+      <div class="bascule">${[[90,"3M"],[180,"6M"],[365,"1A"],[0,"Tout"]].map(([v,l])=>`<button class="${etat.plageP===v?"on":""}" data-plageP="${v}">${l}</button>`).join("")}</div></div>${aire(pts,{h:180, fmt:v=>nf(v,1)+" %"})}` : `<div class="vide">Pas d'achat d'action cotée à mesurer.</div>`}</div>
+    <div class="section"><h2>Opérations</h2><span class="doux petit">${p.ops.length}</span></div>
+    ${p.ops.slice(0,80).map(x=>ligneOp(x,false)).join("")}`;
+  document.querySelectorAll("[data-plageP]").forEach(b=>b.onclick=()=>{ etat.plageP=+b.dataset.plagep; sauver(); vuePersonne(cle); });
+}
+
+// ---------- lecture d'un signal : des critères connus, expliqués simplement (description, pas conseil)
+const ROLE_CLE = /\b(ceo|cfo|chief|president|président|pdg|directeur g[ée]n[ée]ral|chairman|fondateur|founder|g[ée]rant)\b/i;
+function acheteursProches(x){
+  const t = x.symbole || x.ticker; if(!t) return 1;
+  const d0 = new Date(x.date_publication).getTime();
+  return new Set(OPS.filter(o => (o.symbole||o.ticker)===t && estA(o) && Math.abs(new Date(o.date_publication).getTime()-d0) <= 30*864e5).map(o=>o.cle)).size;
+}
+function estDetenu(x){
+  const MES = cfg.mes_actifs || [], t = normTk(x.ticker);
+  for(const m of MES){
+    if((m.tickers||[]).some(k=>normTk(k)===t) && t) return {m, direct:true};
+    if((m.fr||[]).some(f=>(x.actif||"").toUpperCase().includes(f)) && x.source==="amf") return {m, direct:true};
+    if(m.type==="etf" && t && INDICES[m.indice]?.tk.some(k=>normTk(k)===t)) return {m, direct:false};
+  }
+  return null;
+}
+function lectureSignal(x, p, delai){
+  if(!estA(x)) return null;
+  const grand = x.source==="congres" ? (x.montant_min||0) >= 50000 : x.source==="amf" ? (x.valeur||0) >= 50000 : (x.valeur||0) >= 100000;
+  const n = acheteursProches(x);
+  const rapide = delai!=null && delai <= (x.source==="congres" ? 15 : 5);
+  const crit = [
+    {ok:!x.plan_10b5_1, t:"Achat décidé par la personne (pas un plan programmé)"},
+    {ok:grand, t: grand ? "Montant important pour ce type de déclarant" : "Montant modeste"},
+    {ok:n>=2, t: n>=2 ? `${n} personnes différentes ont acheté ce titre à 30 jours près` : "Acheteur isolé sur ce titre"},
+  ];
+  if(x.source!=="congres") crit.push({ok:ROLE_CLE.test(x.role||""), t: ROLE_CLE.test(x.role||"") ? "Dirigeant de premier plan (il connaît la société de l'intérieur)" : "Pas un dirigeant de premier plan"});
+  if(p.nbComp>=3) crit.push({ok:p.battus/p.nbComp>=0.6, t:`Ses achats passés ont battu le ${p.indice} ${p.battus} fois sur ${p.nbComp}`});
+  else crit.push({ok:false, t:"Trop peu d'achats passés pour juger son flair"});
+  crit.push({ok:rapide, t: delai==null ? "Délai de publication inconnu" : rapide ? `Publié vite (${delai} j après l'opération)` : `Publié tard (${delai} j après l'opération) : l'info a vieilli`});
+  const score = crit.filter(c=>c.ok).length, max = crit.length;
+  const niveau = score >= max-1 ? ["Fort","s-a"] : score >= Math.ceil(max/2) ? ["Moyen","s-x"] : ["Faible","s-v"];
+  return {crit, score, max, niveau};
+}
+function carteLecture(x, p, delai){
+  const L = lectureSignal(x, p, delai), det = estDetenu(x);
+  const deja = x.perf_publication!=null && x.perf_indice!=null;
+  let corps;
+  if(!L){
+    corps = estV(x) ? `<p class="petit pale" style="margin:6px 0 0">Une vente dit peu de chose : un dirigeant ou un élu vend pour des raisons très variées (impôts, achat immobilier, diversification, plan programmé). Seuls les achats sont lus comme un signal.</p>`
+      : `<p class="petit pale" style="margin:6px 0 0">Ce n'est ni un achat ni une vente en bourse (attribution, souscription…) : pas de signal à lire.</p>`;
+  } else {
+    corps = `<div style="display:flex;align-items:center;gap:10px;margin:8px 0 6px"><span class="sens ${L.niveau[1]}" style="font-size:14px;padding:3px 12px">Signal ${L.niveau[0].toLowerCase()} · ${L.score}/${L.max}</span></div>
+      ${L.crit.map(c=>`<div class="det" style="padding:7px 0"><span style="width:20px;color:${c.ok?"var(--vert)":"var(--doux)"};font-weight:700">${c.ok?"✓":"·"}</span><span class="k" style="${c.ok?"color:var(--texte)":""}">${esc(c.t)}</span></div>`).join("")}`;
+  }
+  const marche = deja ? `<p class="petit" style="margin:12px 0 0">Depuis la publication : le titre a fait <b class="${cl(x.perf_publication)}">${pct(x.perf_publication,1)}</b>, le ${x.source==="amf"?"CAC 40":"S&P 500"} <b>${pct(x.perf_indice,1)}</b>, soit <b class="${cl(x.ecart_indice)}">${pts(x.ecart_indice)}</b> par rapport au marché.${x.perf_publication>0.15?" Une bonne partie du mouvement a peut-être déjà eu lieu.":""}</p>` : "";
+  const regles = det
+    ? (det.direct ? `Tu détiens déjà ce titre (${esc(det.m.compte)}).` : `Ce titre fait partie des principales lignes de ton ETF ${esc(det.m.nom)}.`)
+      + (REGLES ? " " + REGLES.detenu : " Ce signal peut compléter ta lecture, il ne déclenche rien à lui seul.")
+    : cfg.mes_actifs.length ? "Ce titre n'est pas dans ton portefeuille." + (REGLES ? " " + REGLES.non_detenu : "")
+    : "Importe ta liste d'actifs (onglet Mes actifs) pour savoir si tu détiens ce titre.";
+  return `<div class="carte"><div class="gras">Lecture du signal</div>${corps}${marche}</div>
+    <div class="carte"><div class="gras">Et pour toi ?</div>
+      <p class="petit pale" style="margin:6px 0 0">${regles}</p>
+      <p class="petit doux" style="margin:10px 0 0">Avant toute décision : regarde le graphique et l'actualité de la société, et demande-toi pourquoi cette personne a pu acheter. Cet écran décrit des déclarations publiques avec retard ; ce n'est pas un conseil d'achat.</p>
+      ${x.ticker||x.symbole?`<p class="petit" style="margin:10px 0 0"><a href="https://www.tradingview.com/symbols/${esc((x.symbole||x.ticker).replace(/\.PA$/,"").replace("^",""))}/" target="_blank" rel="noopener">Ouvrir le graphique TradingView ↗</a></p>`:""}</div>`;
+}
+function carteHistorique(p){
+  if(!p.nbComp) return "";
+  const taux = p.battus/p.nbComp, peu = p.nbComp < 5;
+  const verdict = taux>=0.6 && p.ecart>0 ? "a souvent eu du flair" : taux<=0.4 || p.ecart<0 ? "n'a pas fait mieux que le marché" : "fait à peu près comme le marché";
+  return `<div class="carte"><div class="gras">Son historique face au marché</div>
+    <p class="petit" style="margin:8px 0 0">Ses achats ont fait en moyenne <b class="${cl(p.perf)}">${pct(p.perf,1)}</b> depuis leur publication. Sur les mêmes périodes, le ${p.indice} a fait <b>${pct(p.perfIndice,1)}</b>. Écart : <b class="${cl(p.ecart)}">${pts(p.ecart)}</b>.</p>
+    <div style="display:flex;align-items:center;gap:10px;margin:10px 0 4px"><div style="flex:1;height:8px;border-radius:4px;background:#151b27;overflow:hidden"><i style="display:block;height:100%;width:${taux*100}%;background:${taux>=0.5?"var(--vert)":"var(--rouge)"}"></i></div><span class="petit">${p.battus}/${p.nbComp} décisions d'achat ont battu le marché</span></div>
+    <p class="petit pale" style="margin:6px 0 0">En résumé : ${esc(p.nom)} ${verdict}${peu?`, mais ${p.nbComp} décision${p.nbComp>1?"s":""} d'achat c'est trop peu pour conclure (le hasard peut suffire)`:""}. Un bon historique ne garantit pas les prochains achats.</p></div>`;
+}
+
+function vueOperation(id){
+  const x = OPS.find(o=>o.id===id); if(!x){ $("#page").innerHTML = retour("Introuvable"); return; }
+  const p = PERS.get(x.cle), s = serie(x.symbole);
+  const delai = x.date_op && x.date_publication ? Math.round((new Date(x.date_publication)-new Date(x.date_op))/864e5) : null;
+  const dev = devise(s?.v || (x.source==="amf"?"EUR":"USD"));
+  let depuis = [];
+  if(s && x.date_prix_publication){ const i=idx(s,x.date_prix_publication); depuis = s.d.slice(i).map((d,k)=>[d, s.c[i+k]]); }
+  const plage = etat.plageT;
+  const ptsT = s ? couper(s.d.map((d,i)=>[d,s.c[i]]), plage) : [];
+  $("#page").innerHTML = retour("Aperçu de la transaction") +
+    `<div class="carte"><div style="display:flex;gap:12px;align-items:flex-start">
+      <div style="display:flex;gap:10px;flex:1;min-width:0;cursor:pointer" data-go="#/p/${encodeURIComponent(p.cle)}">${avatar(p.nom,48,SRC[x.source].drap)}<div style="min-width:0"><div class="gras">${esc(p.nom)}</div><div class="doux petit">${esc(p.role)}<br>${esc(p.org)}</div></div></div>
+      <div style="display:flex;gap:8px;max-width:45%;${x.ticker?"cursor:pointer":""}" ${x.ticker?`data-go="#/titre/${encodeURIComponent(x.ticker)}"`:""}>${logo(x.ticker,x.actif,36)}<div class="petit" style="min-width:0"><div class="gras">${esc(joli(x.actif||""))}</div>${x.ticker?`<div class="doux">(${esc(x.ticker)})</div>`:""}</div></div></div>
+      <div class="section" style="margin:18px 0 4px"><h2 style="text-transform:none;letter-spacing:0">Détails de la transaction</h2>${sensTag(x)}</div>
+      <div class="det"><span class="ic">${ICONES.cal}</span><span class="k">Date de déclaration</span><span class="v">${dt(x.date_publication,1)}</span></div>
+      <div class="det"><span class="ic" style="color:var(--vert);background:#0f2a1f">${ICONES.horloge}</span><span class="k">Date d'exécution</span><span class="v">${dt(x.date_op,1)}</span></div>
+      <div class="det"><span class="ic" style="color:var(--or);background:#2a2410">${ICONES.argent}</span><span class="k">Montant déclaré</span><span class="v">${x.source==="congres"?montantCongres(x):arg(x.valeur, devOp(x))}</span></div>
+      ${alerteOp(x)?`<div class="det"><span class="ic">!</span><span class="k">À vérifier dans le document</span><span class="v">${alerteOp(x)}</span></div>`:""}
+      ${x.quantite?`<div class="det"><span class="ic">#</span><span class="k">Quantité · prix</span><span class="v">${nf(x.quantite)} × ${nf(x.prix,2)} ${devOp(x)}</span></div>`:""}
+      ${x.plan_10b5_1?`<div class="det"><span class="ic">i</span><span class="k">Opération programmée à l'avance (plan 10b5-1)</span><span class="v doux">peu informative</span></div>`:""}
+      <p class="doux petit" style="margin:12px 0 0">${delai!=null?`Le public l'a apprise ${delai} jour${delai>1?"s":""} après l'opération. `:""}<a href="${esc(x.url)}" target="_blank" rel="noopener">Document officiel ↗</a></p></div>
+    ${carteLecture(x, p, delai)}
+    <div class="carte"><div style="display:flex;justify-content:space-between;align-items:center"><span class="gras petit">Performance sur cette transaction</span><span class="pilule petit" style="padding:3px 10px">depuis la divulgation</span></div>
+      ${x.perf_publication!=null ? `<div style="display:flex;gap:14px;align-items:center;margin-top:8px"><div style="flex:none"><div class="${cl(x.perf_publication)}" style="font-size:26px;font-weight:600">${pct(x.perf_publication)}</div>
+        <div class="doux petit">Depuis le ${dt(x.date_prix_publication,1)}<br>${joursBourse(s,x.date_prix_publication)} jours de bourse<br>Prix d'entrée : ${nf(x.prix_publication,2)} ${dev}</div></div><div style="flex:1;min-width:0">${aire(depuis,{h:110,axe:false})}</div></div>`
+        : `<div class="vide petit">Pas de cours disponible pour ce titre${x.genre&&x.genre!=="action"?" ("+esc(x.genre)+")":""}.</div>`}</div>
+    ${s?`<div class="carte"><div style="display:flex;justify-content:space-between;align-items:center"><span class="gras">Cours ${esc(x.ticker||x.symbole)}</span><div class="bascule">${[[7,"1S"],[30,"1M"],[90,"3M"],[365,"1A"]].map(([v,l])=>`<button class="${plage===v?"on":""}" data-plageT="${v}">${l}</button>`).join("")}</div></div>
+      <div style="font-size:22px;font-weight:600;margin:6px 0 8px">${nf(s.c[s.c.length-1],2)} ${dev}</div>
+      ${aire(ptsT,{h:190, marques:[{d:x.date_op,c:"#f2c94c",l:"opération"},{d:x.date_publication,c:"#4c8dff",l:"publication"}], fmt:v=>nf(v,2)})}</div>`:""}`;
+  document.querySelectorAll("[data-plageT]").forEach(b=>b.onclick=()=>{ etat.plageT=+b.dataset.plaget; sauver(); vueOperation(id); });
+}
+
+function vueTitre(tk){
+  const ops = OPS.filter(x=>x.ticker===tk || x.symbole===tk).sort((a,b)=>(b.date_publication||"").localeCompare(a.date_publication||""));
+  const x0 = ops[0]||{}, s = serie(x0.symbole||tk);
+  const fonds = D.fonds.flatMap(f=>[...f.positions, ...f.soldees].filter(p=>!p.option && p.ticker && normTk(p.ticker)===normTk(tk)).map(p=>({...p,fonds:f.nom,cik:f.cik})));
+  const nom = joli(x0.actif || fonds[0]?.nom || "");
+  const plage = etat.plageT, pts = s ? couper(s.d.map((d,i)=>[d,s.c[i]]), plage) : [];
+  const a = ops.filter(estA).length, v = ops.filter(estV).length;
+  $("#page").innerHTML = retour(tk) +
+    `<div class="carte" style="display:flex;gap:12px;align-items:center">${logo(tk,nom,48)}<div style="flex:1;min-width:0"><div class="gras">${esc(nom)}</div><div class="doux petit"><span class="vert">${a} achats</span> · <span class="rouge">${v} ventes</span> déclarés</div></div>${etoile("tk",tk)}</div>
+    ${s?`<div class="carte"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:22px;font-weight:600">${nf(s.c[s.c.length-1],2)} ${devise(s.v)}</span><div class="bascule">${[[7,"1S"],[30,"1M"],[90,"3M"],[365,"1A"]].map(([v,l])=>`<button class="${plage===v?"on":""}" data-plageT="${v}">${l}</button>`).join("")}</div></div>${aire(pts,{h:190})}</div>`:""}
+    ${fonds.length?`<div class="section"><h2>Dans les grands fonds</h2></div><div class="carte">${fonds.map(f=>`<div class="det" data-go="#/fonds/${f.cik}" style="cursor:pointer"><span class="k">${esc(f.fonds)}</span><span class="v">${f.mouvement==="soldée"?"":nf(f.poids*100,1)+" % "}<span class="doux petit">${esc(f.mouvement)}</span></span></div>`).join("")}</div>`:""}
+    <div class="section"><h2>Déclarations</h2><span class="doux petit">${ops.length}</span></div>${ops.slice(0,80).map(x=>ligneOp(x,true)).join("") || `<div class="carte vide">Aucune.</div>`}`;
+  document.querySelectorAll("[data-plageT]").forEach(b=>b.onclick=()=>{ etat.plageT=+b.dataset.plaget; sauver(); vueTitre(tk); });
+}
+
+function vueRecherche(){
+  const q = (etat.q||"");
+  $("#page").innerHTML = entete("Recherche") + `<input class="recherche" id="q" placeholder="Une personne, un ticker, une société…" value="${esc(q)}" autocomplete="off"><div id="res"></div>`;
+  const run = () => {
+    const t = $("#q").value.trim().toLowerCase(); etat.q = $("#q").value; sauver();
+    if(!t){ const all = LISTE.filter(p=>p.nbMesures>=1).sort(trierPerf);
+      $("#res").innerHTML = `<div class="section"><h2>Classement complet</h2><span class="doux petit">${all.length}</span></div>`+all.slice(0,60).map(lignePers).join(""); return; }
+    const pers = LISTE.filter(p=>p.nom.toLowerCase().includes(t) || p.org.toLowerCase().includes(t)).sort(trierPerf).slice(0,20);
+    const tks = {}; for(const x of OPS){ if(x.ticker && (x.ticker.toLowerCase().startsWith(t) || (x.actif||"").toLowerCase().includes(t))) (tks[x.ticker] ||= {tk:x.ticker, nom:x.actif, n:0}).n++; }
+    const socFr = {}; for(const x of D.amf){ if((x.actif||"").toLowerCase().includes(t)) (socFr[x.actif] ||= {nom:x.actif, sym:x.symbole, n:0}).n++; }
+    const fonds = D.fonds.filter(f=>f.nom.toLowerCase().includes(t));
+    $("#res").innerHTML =
+      (fonds.length?`<div class="section"><h2>Fonds</h2></div>`+fonds.map(f=>`<div class="carte op" data-go="#/fonds/${f.cik}">${avatar(f.nom.split(" — ")[0],42,"🇺🇸")}<div class="mil"><div class="gras">${esc(f.nom.split(" — ")[0])}</div><div class="doux petit">${esc(f.nom.split(" — ")[1]||"")}</div></div><div class="pale">${arg(f.total)}</div></div>`).join(""):"")+
+      (Object.keys(tks).length?`<div class="section"><h2>Titres</h2></div>`+Object.values(tks).sort((a,b)=>b.n-a.n).slice(0,12).map(e=>`<div class="carte op" data-go="#/titre/${encodeURIComponent(e.tk)}">${logo(e.tk,e.nom,40)}<div class="mil"><div class="gras">${esc(e.tk)}</div><div class="doux petit ellipse">${esc(joli(e.nom||""))}</div></div><div class="doux petit">${e.n} décl.</div></div>`).join(""):"")+
+      (Object.keys(socFr).length?`<div class="section"><h2>Sociétés françaises</h2></div>`+Object.values(socFr).sort((a,b)=>b.n-a.n).slice(0,12).map(e=>`<div class="carte op" ${e.sym?`data-go="#/titre/${encodeURIComponent(e.sym)}"`:""}>${logo("",e.nom,40)}<div class="mil"><div class="gras">${esc(joli(e.nom))}</div><div class="doux petit">${esc(e.sym||"")}</div></div><div class="doux petit">${e.n} décl.</div></div>`).join(""):"")+
+      (pers.length?`<div class="section"><h2>Personnes</h2></div>`+pers.map(lignePers).join(""):"")+
+      (!pers.length&&!Object.keys(tks).length&&!fonds.length&&!Object.keys(socFr).length?`<div class="carte vide" style="margin-top:14px">Aucun résultat.</div>`:"");
+  };
+  $("#q").addEventListener("input", run); run(); brancherMaj();
+}
+
+function vueFonds(cik){
+  if(!cik){
+    $("#page").innerHTML = entete("Grands investisseurs") + `<div class="section"><h2>Portefeuilles 13F</h2><span class="doux petit">${D.fonds.length}</span></div>` +
+      D.fonds.map(f=>{ const [g,s]=f.nom.split(" — "); const n=f.positions.filter(p=>p.mouvement==="nouvelle").length;
+        return `<div class="carte ligne-pers" data-go="#/fonds/${f.cik}"><div class="lp-haut">${avatar(g,48,"🇺🇸")}<div class="nom ellipse">${esc(g)}${NOUV.has(f.id)?'<span class="nouveau">nouveau</span>':""}</div><div class="droite"><div class="perf">${arg(f.total)}</div><div class="doux petit">Valeur déclarée</div></div></div>
+        <div class="lp-bas"><div style="min-width:0"><div class="ellipse">Gérant · ${esc(s||"")}</div><div class="ellipse">Plus grosse ligne : <b>${esc(f.positions[0]?.nom||"")}</b></div></div><div class="droite"><div class="pale" style="font-size:17px">${f.nb_lignes}</div><div>Positions</div></div></div>
+        <div class="petit doux" style="margin-top:6px">Trimestre au ${dt(f.trimestre)} · ${n} nouvelle${n>1?"s":""} ligne${n>1?"s":""} · ${f.soldees.length} soldée${f.soldees.length>1?"s":""}</div></div>`; }).join("") +
+      `<p class="note">Les 13F sont publiés jusqu'à 45 jours après la fin de chaque trimestre et ne montrent que les actions US détenues.</p>`;
+    brancherMaj(); return;
+  }
+  const f = D.fonds.find(x=>x.cik===cik); if(!f){ aller("#/fonds"); return; }
+  const [g, s] = f.nom.split(" — ");
+  const top = f.positions.slice(0,4).map((p,i)=>({nom:p.nom, v:p.valeur, c:COUL[i]}));
+  const reste = f.total - top.reduce((t,p)=>t+p.v,0); if(reste>0) top.push({nom:"Autres", v:reste, c:COUL[6]});
+  const mv = etat.mvt||"";
+  const MV = {"":"Toutes", nouvelle:"Nouvelles", "renforcée":"Renforcées", "allégée":"Allégées", "soldée":"Soldées"};
+  const liste = mv==="soldée" ? f.soldees.map(p=>({...p, valeur:p.valeur_avant})) : f.positions.filter(p=>!mv||p.mouvement===mv);
+  const cMv = m => m==="nouvelle"?"s-a":m==="renforcée"?"s-a":m==="allégée"||m==="soldée"?"s-v":"s-x";
+  $("#page").innerHTML = retour(g) +
+    `<div class="carte" style="display:flex;align-items:center;gap:14px">${avatar(g,58,"🇺🇸")}<div><div style="font-size:19px;font-weight:500">${esc(g)}</div><div class="doux petit">${esc(s||"")}<br>Trimestre au ${dt(f.trimestre,1)}, déposé le ${dt(f.date_depot,1)}${f.note_nt?`<br><span style="color:var(--or)">Pas de portefeuille publié pour le trimestre au ${dt(f.note_nt[1],1)} (avis 13F-NT du ${dt(f.note_nt[0],1)})</span>`:""}</div></div></div>
+    <div class="kpis"><div class="carte kpi"><div class="v">${f.nb_lignes}</div><div class="l">Positions</div></div><div class="carte kpi"><div class="v">${arg(f.total)}</div><div class="l">Valeur déclarée</div></div>
+      <div class="carte kpi"><div class="v vert">${f.positions.filter(p=>p.mouvement==="nouvelle").length}</div><div class="l">Nouvelles lignes</div></div></div>
+    <div class="section"><h2>Répartition</h2><a href="${esc(f.url)}" target="_blank" rel="noopener" class="petit">SEC ↗</a></div>
+    <div class="carte"><div class="repart">${donut(top, f.total, arg(f.total), "valeur totale")}<div class="leg"><div class="leg-l doux petit"><span class="n">Positions</span><span>% du portefeuille</span></div>${top.map(t=>`<div class="leg-l"><span class="pt" style="background:${t.c}"></span><span class="n ellipse">${esc(t.nom)}</span><span style="color:${t.c}">${nf(t.v/f.total*100,2)} %</span></div>`).join("")}</div></div></div>
+    <div class="section"><h2>Positions</h2></div><div class="puces" style="margin-bottom:12px">${Object.entries(MV).map(([k,v])=>`<button class="pilule ${mv===k?"on":""}" data-mv="${k}">${v}</button>`).join("")}</div>
+    <div class="carte">${liste.slice(0,100).map(p=>{ const clic = p.ticker && !p.option ? `data-go="#/titre/${encodeURIComponent(p.ticker)}" style="display:block;cursor:pointer"` : `style="display:block"`;
+      const quand = p.mouvement==="nouvelle" ? `Achetée entre le ${dt(debutTrim(f.trimestre))} et le ${dt(f.trimestre)}` : p.mouvement==="renforcée" ? `Renforcée entre le ${dt(debutTrim(f.trimestre))} et le ${dt(f.trimestre)}`
+        : p.mouvement==="allégée" ? `Allégée entre le ${dt(debutTrim(f.trimestre))} et le ${dt(f.trimestre)}` : p.mouvement==="soldée" ? `Vendue entre le ${dt(debutTrim(f.trimestre))} et le ${dt(f.trimestre)}` : "Détenue au "+dt(f.trimestre);
+      return `<div class="det" ${clic}><div style="display:flex;gap:10px;align-items:center">${p.ticker?logo(p.ticker,p.nom,32):""}<span class="k ellipse" style="color:var(--texte)">${p.ticker?`<b>${esc(p.ticker)}</b> `:""}${esc(p.nom)}${p.option?` <span class="sens s-x">${esc(p.option)}</span>`:""}</span>
+      <span class="sens ${cMv(p.mouvement)}">${esc(p.mouvement)}${p.variation&&p.mouvement!=="soldée"?" "+pct(p.variation,0):""}</span><span class="v" style="min-width:74px">${arg(p.valeur)}</span></div>
+      <div class="doux petit" style="margin-top:4px">${quand} · public le ${dt(f.date_depot)}${p.perf_depot!=null?` · <span class="${cl(p.perf_depot)}">${pct(p.perf_depot,1)}</span> depuis`:""}</div>
+      ${p.poids?`<div class="barre-poids"><i style="width:${Math.min(100,p.poids/f.positions[0].poids*100)}%;background:var(--bleu)"></i></div>`:""}</div>`; }).join("") || `<div class="vide">Rien.</div>`}</div>
+    <p class="note">Un 13F ne donne pas le jour exact des achats : seulement les positions à la fin du trimestre, comparées au trimestre précédent. Le pourcentage indique l'évolution du cours depuis le jour où le rapport est devenu public.</p>`;
+  document.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{ etat.mvt=b.dataset.mv; sauver(); vueFonds(cik); });
+}
+
+function debutTrim(fin){ const d=new Date(fin+"T12:00"); d.setMonth(d.getMonth()-2); d.setDate(1); return d.toISOString().slice(0,10); }
+// ---------- mes actifs : qui achète, qui vend
+const INDICES = {
+  nasdaq100:{lib:"Nasdaq-100", tk:["NVDA","MSFT","AAPL","AMZN","AVGO","META","GOOGL","TSLA","NFLX","COST"]},
+  sp500:{lib:"S&P 500", tk:["NVDA","MSFT","AAPL","AMZN","META","AVGO","GOOGL","BRK-B","TSLA","JPM"]},
+  world:{lib:"MSCI World", tk:["NVDA","MSFT","AAPL","AMZN","META","AVGO","GOOGL","TSLA","BRK-B","JPM"], note:"Environ 70 % de l'indice est américain ; les grandes valeurs européennes et japonaises (ASML, Toyota…) ne sont pas couvertes."},
+  em:{lib:"MSCI Émergents", tk:["TSM"], note:"Seule TSMC (cotée aussi aux États-Unis) est couverte ; Tencent, Samsung, Alibaba, Reliance… ne publient pas dans les sources suivies."},
+};
+const NOM13F = {NVDA:/^nvidia/i, MSFT:/^microsoft/i, AAPL:/^apple inc/i, AMZN:/^amazon/i, AVGO:/^broadcom/i, META:/^meta platforms/i, GOOGL:/^alphabet/i,
+  TSLA:/^tesla/i, NFLX:/^netflix/i, COST:/^costco/i, "BRK-B":/^berkshire hath/i, JPM:/^jpmorgan/i, TSM:/^taiwan semicon/i, COIN:/^coinbase/i, MSTR:/^(microstrategy|strategy)/i, HOOD:/^robinhood/i};
+const CRYPTO = {
+  bitcoin:{f13:/bitcoin|btc/i, tk:["COIN","MSTR"], txt:/bitcoin|\bbtc\b/i, note:"ETF bitcoin détenus par les grands fonds (IBIT, FBTC…) et sociétés liées : Coinbase, Strategy (MicroStrategy)."},
+  ethereum:{f13:/ethereum|ether\b/i, tk:["COIN"], txt:/ethereum|\beth\b/i, note:"ETF ether détenus par les grands fonds et Coinbase."},
+  solana:{f13:/solana/i, tk:[], txt:/solana|\bsol\b/i, note:"ETF Solana éventuellement détenus par les grands fonds ; peu de déclarations directes."},
+};
+const normTk = t => (t||"").toUpperCase().replace(/[.\-\/]/g,"");
+function analyseActif(m, jours){
+  const lim = new Date(Date.now()-jours*864e5).toISOString().slice(0,10);
+  let tks = [], f13 = [], txt = null, fr = m.fr || [];
+  if(m.type==="action"){ tks = m.tickers || []; }
+  if(m.type==="etf"){ tks = INDICES[m.indice].tk; }
+  if(m.type==="crypto"){ const c = CRYPTO[m.crypto]; tks = c.tk; txt = c.txt; f13.push(c.f13); }
+  const setTk = new Set(tks.map(normTk));
+  for(const t of tks) if(NOM13F[t]) f13.push(NOM13F[t]);
+  const ops = OPS.filter(x => (x.date_publication||"")>=lim && !x.plan_10b5_1 && (estA(x)||estV(x)) && (
+      (x.ticker && setTk.has(normTk(x.ticker))) ||
+      (x.source==="amf" && fr.some(f=>(x.actif||"").toUpperCase().includes(f)) && /^(action|share|ordinary)/i.test(x.instrument||"")) ||
+      (txt && x.source==="congres" && txt.test(x.actif||""))));
+  // les dirigeants US vendent structurellement (rémunération en actions) : comptés à part, hors verdict
+  const hors = ops.filter(x=>x.source!=="form4"), ini = ops.filter(x=>x.source==="form4");
+  const ach = new Set(hors.filter(estA).map(x=>x.cle)), ven = new Set(hors.filter(estV).map(x=>x.cle));
+  const iA = new Set(ini.filter(estA).map(x=>x.cle)), iV = new Set(ini.filter(estV).map(x=>x.cle));
+  const fonds = [];
+  for(const f of D.fonds){
+    for(const p of [...f.positions, ...f.soldees]) if(!p.option && ((p.ticker && setTk.has(normTk(p.ticker))) || f13.some(r=>r.test(p.nom)))) fonds.push({...p, fonds:f.nom, cik:f.cik});
+  }
+  const fA = new Set(fonds.filter(p=>p.mouvement==="nouvelle"||p.mouvement==="renforcée").map(p=>p.fonds));
+  const fV = new Set(fonds.filter(p=>p.mouvement==="allégée"||p.mouvement==="soldée").map(p=>p.fonds));
+  const parTk = {};
+  if(m.type==="etf") for(const t of tks){ const o = hors.filter(x=>normTk(x.ticker)===normTk(t));
+    const fp = fonds.filter(p=>NOM13F[t] && NOM13F[t].test(p.nom));
+    parTk[t] = {a:new Set(o.filter(estA).map(x=>x.cle)).size, v:new Set(o.filter(estV).map(x=>x.cle)).size,
+      fa:new Set(fp.filter(p=>p.mouvement==="nouvelle"||p.mouvement==="renforcée").map(p=>p.fonds)).size,
+      fv:new Set(fp.filter(p=>p.mouvement==="allégée"||p.mouvement==="soldée").map(p=>p.fonds)).size}; }
+  const score = (ach.size + fA.size) - (ven.size + fV.size), total = ach.size+ven.size+fA.size+fV.size;
+  const verdict = !total ? ["Rien de déclaré", "s-x"] : score>0 ? ["Plutôt des achats","s-a"] : score<0 ? ["Plutôt des ventes","s-v"] : ["Partagé","s-x"];
+  return {ops: ops.sort((a,b)=>(b.date_publication||"").localeCompare(a.date_publication||"")), ach, ven, iA, iV, fonds, fA, fV, parTk, verdict, total};
+}
+// nouveautés depuis la visite précédente : par actif détenu (sur 1 an) et pour les actions françaises (AMF)
+let _nouvA = null, _nouvP = null;
+function nouvActifs(){
+  if(_nouvA) return _nouvA;
+  _nouvA = new Map();
+  for(const m of (cfg.mes_actifs||[])) if(m.type!=="non_couvert"){ const l = analyseActif(m, 365).ops.filter(estNouv); if(l.length) _nouvA.set(m.id, l); }
+  return _nouvA;
+}
+function nouvPea(){
+  return _nouvP ||= D.amf.filter(x => estNouv(x) && /^(action|share|ordinary)/i.test(x.instrument||"")).map(x => OPS.find(o=>o.id===x.id) || x).filter(x=>estA(x)||estV(x))
+    .sort((a,b)=>(b.date_publication||"").localeCompare(a.date_publication||""));
+}
+const repli = (id, titre, compte, corps) => `<details class="repli" id="${id}"><summary class="section"><h2>${titre}</h2><span class="petit">${compte}<span class="chev">${ICONES.chevron}</span></span></summary>${corps}</details>`;
+function quiListe(ops, vide){
+  const g = {};
+  for(const x of ops){ const e = g[x.cle] ||= {p:PERS.get(x.cle), tks:new Set(), n:0, m:0, der:"", dev:devOp(x), fourchette:x.source==="congres"};
+    e.tks.add(x.ticker || joli(x.actif||"")); e.n++; e.m += montant(x); if((x.date_publication||"")>e.der) e.der = x.date_publication; }
+  const l = Object.values(g).filter(e=>e.p).sort((a,b)=>b.der.localeCompare(a.der) || b.m-a.m);
+  if(!l.length) return `<div class="carte vide">${vide}</div>`;
+  return `<div class="carte">${l.map(e=>`<div class="op det" data-go="#/p/${encodeURIComponent(e.p.cle)}">${avatar(e.p.nom,40,SRC[e.p.source].drap)}
+    <div class="mil"><div class="gras ellipse">${esc(e.p.nom)}</div><div class="doux petit ellipse">${esc(e.p.role)} · ${[...e.tks].slice(0,4).map(esc).join(", ")}${e.tks.size>4?"…":""}</div></div>
+    <div class="droite"><div class="gras petit">${e.m?(e.fourchette?"≈ ":"")+arg(e.m,e.dev):"—"}</div><div class="doux petit">${e.n>1?e.n+" opér. · ":""}${dt(e.der)}</div></div></div>`).join("")}</div>`;
+}
+function barreAV(a, v){ const t=a+v; if(!t) return `<div class="barre-sens" style="height:6px;border-radius:3px;background:#151b27"></div>`;
+  return `<div style="display:flex;height:6px;border-radius:3px;overflow:hidden;background:#151b27"><i style="width:${a/t*100}%;background:var(--vert)"></i><i style="width:${v/t*100}%;background:var(--rouge)"></i></div>`; }
+function vueImport(){
+  $("#page").innerHTML = entete("Mes actifs") + `<div class="carte" style="margin-top:8px"><div class="gras">Ta liste d'actifs</div>
+    <p class="petit pale" style="margin:6px 0 10px">Pour ne pas la publier en ligne, ta liste d'actifs n'est pas sur le site : colle ici le code que Claude t'a donné. Elle restera seulement sur cet appareil.</p>
+    <textarea id="code-perso" rows="4" style="width:100%;background:var(--carte2);border:1px solid var(--bord2);border-radius:12px;color:var(--texte);padding:10px;font:inherit;font-size:13px" placeholder="Colle ton code ici"></textarea>
+    <button class="pilule on" id="ok-perso" style="margin-top:10px">Enregistrer</button> <span id="msg-perso" class="petit"></span></div>`;
+  $("#ok-perso").onclick = () => { if(importerPerso($("#code-perso").value)){ toast("Liste enregistrée sur cet appareil"); setTimeout(()=>location.reload(),900); } else $("#msg-perso").textContent = "Code non reconnu : recopie-le en entier."; };
+  brancherMaj();
+}
+function vueActifs(id){
+  if(!(cfg.mes_actifs||[]).length) return vueImport();
+  const j = etat.periodeActifs || 90, MES = cfg.mes_actifs || [];
+  const per = `<div class="puces" style="margin-bottom:6px">${[[30,"30 jours"],[90,"90 jours"],[365,"1 an"]].map(([v,l])=>`<button class="pilule ${j===v?"on":""}" data-aj="${v}">${l}</button>`).join("")}</div>`;
+  const brancher = () => { document.querySelectorAll("[data-ancre]").forEach(k=>k.onclick=()=>{ const d=document.getElementById(k.dataset.ancre); if(!d) return; d.open=true; d.scrollIntoView({behavior:"smooth",block:"start"}); });
+    document.querySelectorAll("[data-aj]").forEach(b=>b.onclick=()=>{ etat.periodeActifs=+b.dataset.aj; sauver(); vueActifs(id); }); brancherMaj(); };
+  const typeLib = m => m.type==="etf" ? "ETF · "+INDICES[m.indice].lib : m.type==="crypto" ? "Crypto" : m.type==="action" ? "Action" : "Non couvert";
+  if(id){
+    const m = MES.find(x=>x.id===id); if(!m){ aller("#/actifs"); return; }
+    if(m.type==="non_couvert"){ $("#page").innerHTML = retour(m.nom) + `<div class="carte vide">${esc(m.raison)}</div>`; return; }
+    const r = analyseActif(m, j);
+    const note = m.type==="etf" ? INDICES[m.indice].note : m.type==="crypto" ? CRYPTO[m.crypto].note : "";
+    const sym = m.sym || (m.tickers||[])[0];
+    $("#page").innerHTML = retour(m.nom) + per +
+      `<div class="carte"><div style="display:flex;align-items:center;gap:12px">${logo((m.sym||m.tickers?.[0]||m.nom.match(/\(([A-Z0-9]+)\)/)?.[1]||m.nom).replace(/\.PA$/,""), m.nom, 46)}<div style="flex:1;min-width:0"><div class="gras">${esc(m.nom)}</div><div class="doux petit">${esc(m.compte)} · ${esc(typeLib(m))}</div></div><span class="sens ${r.verdict[1]}">${r.verdict[0]}</span></div>
+       ${note?`<p class="doux petit" style="margin:10px 0 0">${esc(note)}</p>`:""}</div>
+      ${(nouvActifs().get(m.id)||[]).length ? `<div class="section"><h2>Nouveau ${libNouv()}</h2><span class="doux petit">${nouvActifs().get(m.id).length}</span></div>${nouvActifs().get(m.id).slice(0,20).map(x=>ligneOp(x,true)).join("")}` : ""}
+      <div class="kpis"><div class="carte kpi" style="cursor:pointer" data-ancre="qui-achete"><div class="v vert">${r.ach.size}</div><div class="l">Achètent ›</div></div><div class="carte kpi" style="cursor:pointer" data-ancre="qui-vend"><div class="v rouge">${r.ven.size}</div><div class="l">Vendent ›</div></div>
+        <div class="carte kpi" style="cursor:pointer" data-ancre="fonds-actif"><div class="v"><span class="vert">${r.fA.size}</span> / <span class="rouge">${r.fV.size}</span></div><div class="l">Fonds + / − ›</div></div></div>
+      ${(m.fr||[]).length ? (()=>{ const lim=new Date(Date.now()-j*864e5).toISOString().slice(0,10); const autres=D.amf.filter(x=>(x.date_publication||"")>=lim && m.fr.some(f=>(x.actif||"").toUpperCase().includes(f)) && !((estA(x)||estV(x)) && /^(action|share|ordinary)/i.test(x.instrument||"")));
+        const c={}; autres.forEach(x=>{ const k=/fcpe|fie|fcp/i.test(x.instrument||"")?"épargne salariale (FCPE)":x.sens; c[k]=(c[k]||0)+1; });
+        return `<p class="doux petit" style="margin:8px 2px 0">Sur la période, ${autres.length} autre${autres.length>1?"s":""} déclaration${autres.length>1?"s":""} de dirigeants ne sont pas des achats ou ventes d'actions en bourse${autres.length?" : "+Object.entries(c).map(([k,v])=>v+" "+k).join(", "):""}.</p>`; })() : ""}
+
+      ${repli("qui-achete","Qui achète",`<span class="vert">${r.ach.size}</span>`, quiListe(r.ops.filter(x=>x.source!=="form4" && estA(x)), "Aucun élu ni dirigeant français n'a déclaré d'achat sur la période."))}
+      ${repli("qui-vend","Qui vend",`<span class="rouge">${r.ven.size}</span>`, quiListe(r.ops.filter(x=>x.source!=="form4" && estV(x)), "Aucun élu ni dirigeant français n'a déclaré de vente sur la période."))}
+      ${r.iA.size+r.iV.size ? repli("dirigeants-us","Dirigeants US",`<span class="vert">${r.iA.size}</span> / <span class="rouge">${r.iV.size}</span>`,
+        `<p class="doux petit" style="margin:0 2px 10px">Ils vendent presque toujours plus qu'ils n'achètent car ils sont payés en actions : non compté dans le verdict. Ventes programmées exclues.</p>`
+        + (r.iA.size?`<h3 style="margin:4px 2px 8px" class="vert">Achètent</h3>`+quiListe(r.ops.filter(x=>x.source==="form4" && estA(x)),""):"")
+        + (r.iV.size?`<h3 style="margin:12px 2px 8px" class="rouge">Vendent</h3>`+quiListe(r.ops.filter(x=>x.source==="form4" && estV(x)),""):"")) : ""}
+      ${m.type==="etf"?`<div class="section"><h2>Ce que contient l'ETF</h2><span class="doux petit">principales lignes</span></div><div class="carte">${INDICES[m.indice].tk.map(t=>{ const e=r.parTk[t];
+        return `<div class="det" style="display:block;cursor:pointer" data-go="#/titre/${encodeURIComponent(t)}"><div style="display:flex;gap:10px;align-items:center"><span class="k" style="color:var(--texte)"><b>${esc(t)}</b></span>
+        <span class="petit">élus <span class="vert">${e.a}</span>/<span class="rouge">${e.v}</span></span><span class="petit doux" style="min-width:96px;text-align:right">fonds <span class="vert">+${e.fa}</span> / <span class="rouge">−${e.fv}</span></span></div>${barreAV(e.a+e.fa, e.v+e.fv)}</div>`; }).join("")}</div>`:""}
+      ${sym && serie(sym) ? `<div class="carte" style="cursor:pointer" data-go="#/titre/${encodeURIComponent(sym)}"><div class="gras">Cours ${esc(sym)} · ${nf(serie(sym).c.at(-1),2)} ${devise(serie(sym).v)}</div>${aire(couper(serie(sym).d.map((d,i)=>[d,serie(sym).c[i]]),90),{h:120})}</div>`:""}
+      ${repli("fonds-actif","Grands fonds",`<span class="doux">${r.fonds.length}</span>`, `<div class="carte">${r.fonds.length ? r.fonds.sort((a,b)=>(b.valeur||b.valeur_avant||0)-(a.valeur||a.valeur_avant||0)).slice(0,25).map(p=>`<div class="det" data-go="#/fonds/${p.cik}" style="cursor:pointer"><span class="k ellipse" style="color:var(--texte)">${esc(p.fonds.split(" — ")[0])} <span class="doux petit">${esc(p.nom)}</span></span><span class="sens ${p.mouvement==="nouvelle"||p.mouvement==="renforcée"?"s-a":p.mouvement==="stable"?"s-x":"s-v"}">${esc(p.mouvement)}</span><span class="v" style="min-width:70px">${arg(p.valeur||p.valeur_avant)}</span></div>`).join("") : `<div class="vide">Aucun des grands fonds suivis ne déclare cette ligne.</div>`}</div>`)}
+      ${repli("toutes-ops","Toutes les opérations",`<span class="doux">${r.ops.length}</span>`, r.ops.slice(0,60).map(x=>ligneOp(x,true)).join("") || `<div class="carte vide">Aucun achat ni vente déclaré sur la période.</div>`)}`;
+    brancher(); return;
+  }
+  const comptes = [...new Set(MES.map(m=>m.compte))];
+  const nA = nouvActifs(), totN = [...nA.values()].reduce((s,l)=>s+l.length,0);
+  $("#page").innerHTML = entete("Mes actifs") + per +
+    `<div class="carte" style="margin-top:8px;padding:10px 14px"><span class="petit">${totN ? `<b>${totN} nouvelle${totN>1?"s":""} déclaration${totN>1?"s":""}</b> sur ${nA.size} de tes actifs ${libNouv()}` : `Rien de nouveau sur tes actifs ${libNouv()}.`}</span></div>` +
+    `<p class="doux petit" style="margin:4px 0 0">Pour chaque actif détenu : les élus, dirigeants et grands fonds qui achètent ou vendent la même chose. Liste relevée dans Finary, sans montants${PERSO?" · <a href=\"#\" id=\"maj-perso\">changer de liste</a>":""}.</p>` +
+    comptes.map(c => `<div class="section"><h2>${esc(c)}</h2></div>` + MES.filter(m=>m.compte===c).map(m => {
+      if(m.type==="non_couvert") return `<div class="carte op">${logo("",m.nom,42)}<div class="mil"><div class="gras ellipse">${esc(m.nom)}</div><div class="doux petit">${esc(m.raison)}</div></div></div>`;
+      const r = analyseActif(m, j);
+      return `<div class="carte ligne-pers" data-go="#/actifs/${m.id}"><div class="lp-haut">${logo((m.sym||m.tickers?.[0]||m.nom.match(/\(([A-Z0-9]+)\)/)?.[1]||m.nom).replace(/\.PA$/,""), m.nom, 44)}
+        <div class="mil" style="flex:1;min-width:0"><div class="gras ellipse" style="font-size:16px">${esc(m.nom)}</div><div class="doux petit">${esc(typeLib(m))}${badgeNouv((nA.get(m.id)||[]).length)}</div></div><span class="sens ${r.verdict[1]}">${r.verdict[0]}</span></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 8px" class="petit"><span><span class="vert gras">${r.ach.size}</span> acheteurs</span><span><span class="rouge gras">${r.ven.size}</span> vendeurs</span><span class="doux">fonds <span class="vert">+${r.fA.size}</span> / <span class="rouge">−${r.fV.size}</span></span>${r.iA.size+r.iV.size?`<span class="doux">initiés US ${r.iA.size}/${r.iV.size}</span>`:""}</div>
+        ${barreAV(r.ach.size+r.fA.size, r.ven.size+r.fV.size)}</div>`;
+    }).join("")).join("") +
+    `<p class="note">Acheteurs / vendeurs = élus US et dirigeants français différents ayant déclaré un achat ou une vente sur la période. Les dirigeants des sociétés US (« initiés US ») sont affichés à part car ils vendent structurellement. Fonds = grands fonds dont le dernier 13F renforce/ouvre ou allège/solde la ligne. Pour un ETF : ses principales sociétés. Pour une crypto : ETF et sociétés cotées liées. Ce sont des constats sur des déclarations publiques, pas des recommandations.</p>`;
+  brancher();
+  const mp = $("#maj-perso"); if(mp) mp.onclick = e => { e.preventDefault(); vueImport(); };
+}
+
+function vuePea(){
+  const j = etat.periodePea || 90, seulPea = etat.seulPea !== false;
+  const lim = new Date(Date.now()-j*864e5).toISOString().slice(0,10);
+  const action = x => x.source==="amf" && /^(action|share|ordinary)/i.test(x.instrument||"") && (!seulPea || x.eligible_pea);
+  const ops = D.amf.filter(x => action(x) && (x.date_publication||"")>=lim).map(x => OPS.find(o=>o.id===x.id) || x);
+  const achats = ops.filter(estA), ventes = ops.filter(estV);
+  const soc = {};
+  for(const x of ops){ const k = x.symbole || x.actif; const e = soc[k] ||= {k, nom:joli(x.actif||""), sym:x.symbole, a:0, v:0, ach:new Set(), ven:new Set(), der:""};
+    if(estA(x)){ e.a += x.valeur||0; e.ach.add(x.cle); } else if(estV(x)){ e.v += x.valeur||0; e.ven.add(x.cle); }
+    if((x.date_publication||"")>e.der) e.der = x.date_publication; }
+  const S = Object.values(soc);
+  const groupes = S.filter(e=>e.ach.size>=2).sort((a,b)=>b.ach.size-a.ach.size||b.a-a.a).slice(0,8);
+  const net = S.filter(e=>e.a-e.v>0).sort((a,b)=>(b.a-b.v)-(a.a-a.v)).slice(0,10);
+  const gros = [...achats].sort((a,b)=>(b.valeur||0)-(a.valeur||0)).slice(0,8);
+  const mes = achats.filter(x=>x.perf_publication!=null);
+  const perfMoy = mes.length ? mes.reduce((s,x)=>s+x.perf_publication,0)/mes.length : null;
+  const total = achats.reduce((s,x)=>s+(x.valeur||0),0);
+  const lienSoc = e => e.sym ? `data-go="#/titre/${encodeURIComponent(e.sym)}"` : "";
+  const coursDe = sym => { const s=serie(sym); return s ? nf(s.c[s.c.length-1],2)+" "+devise(s.v) : ""; };
+  // mes valeurs : sociétés suivies + favoris cotés à Paris
+  const mesNoms = [...new Set([...cfg.societes_fr_suivies])];
+  const allAmf = D.amf.filter(x=>/^(action|share|ordinary)/i.test(x.instrument||""));
+  const mesVal = mesNoms.map(n => { const l = allAmf.filter(x=>(x.actif||"").toUpperCase().includes(n)).sort((a,b)=>(b.date_publication||"").localeCompare(a.date_publication||""));
+    return {n, sym:(l[0]||{}).symbole, nom:l[0]?joli(l[0].actif):n, der:l[0], nn:l.filter(x=>estNouv(x)&&(estA(x)||estV(x))).length, na:l.filter(x=>estA(x)&&!x.lie_options).length, nv:l.filter(estV).length}; });
+  const favPa = fav.tk.filter(t=>/\.PA$/i.test(t) && !mesVal.some(m=>m.sym===t)).map(t=>({n:t, sym:t, nom:t, der:null, na:0, nv:0}));
+  $("#page").innerHTML = entete("Actions PEA") +
+    `<div class="puces" style="margin-bottom:6px">${[[30,"30 jours"],[90,"90 jours"],[365,"1 an"]].map(([v,l])=>`<button class="pilule ${j===v?"on":""}" data-pj="${v}">${l}</button>`).join("")}
+      <button class="pilule ${seulPea?"on":""}" id="seulpea">Éligibles PEA</button></div>
+    <div class="kpis"><div class="carte kpi"><div class="v">${achats.length}</div><div class="l">Achats de dirigeants</div></div>
+      <div class="carte kpi"><div class="v">${arg(total,"€")}</div><div class="l">Montant acheté</div></div>
+      <div class="carte kpi"><div class="v ${cl(perfMoy)}">${pct(perfMoy)}</div><div class="l">Perf. moy. depuis publication</div></div></div>
+    ${(()=>{ const n = nouvPea().filter(x=>!seulPea || x.eligible_pea);
+      return `<div class="section"><h2>Nouveau ${libNouv()}</h2><span class="doux petit">${n.length}</span></div>` + (n.length ? n.slice(0,15).map(x=>ligneOp(x,true)).join("") + (n.length>15?`<p class="doux petit" style="margin:4px 2px 0">… et ${n.length-15} autres.</p>`:"") : `<div class="carte vide">Aucun achat ni vente d'actions déclaré par un dirigeant français ${libNouv()}.</div>`); })()}
+    <div class="section"><h2>Plusieurs dirigeants achètent</h2><span class="doux petit">${groupes.length}</span></div>
+    ${groupes.length ? `<div class="carte">${groupes.map(e=>`<div class="op det" ${lienSoc(e)}>${logo(e.sym?e.sym.replace(/\.PA$/,""):"",e.nom,40)}<div class="mil"><div class="gras ellipse">${esc(e.nom)}</div>
+      <div class="petit"><span class="vert">${e.ach.size} acheteurs</span>${e.ven.size?` · <span class="rouge">${e.ven.size} vendeurs</span>`:""} · ${arg(e.a,"€")}</div></div><div class="droite petit pale">${coursDe(e.sym)}</div></div>`).join("")}</div>`
+      : `<div class="carte vide">Aucune société où au moins deux dirigeants ont acheté sur la période.</div>`}
+    <div class="section"><h2>Achats nets par société</h2></div>
+    <div class="carte">${net.map((e,i)=>{ const n=e.a-e.v, max=(net[0].a-net[0].v)||1; return `<div class="det" style="display:block;cursor:${e.sym?"pointer":"default"}" ${lienSoc(e)}>
+      <div style="display:flex;gap:10px;align-items:center"><span class="doux petit" style="width:16px">${i+1}</span><span class="k ellipse" style="color:var(--texte)">${esc(e.nom)}</span><span class="petit doux">${e.ach.size} ach.${e.ven.size?" · "+e.ven.size+" vend.":""}</span><span class="v vert" style="min-width:80px">+${arg(n,"€")}</span></div>
+      <div class="barre-poids"><i style="width:${n/max*100}%;background:var(--vert)"></i></div></div>`; }).join("") || `<div class="vide">Rien sur la période.</div>`}</div>
+    <div class="section"><h2>Plus gros achats</h2></div>${gros.map(x=>ligneOp(x,true)).join("") || `<div class="carte vide">Aucun achat.</div>`}
+    <div class="section"><h2>Mes valeurs PEA</h2><span class="doux petit">config.json · ★</span></div>
+    <div class="carte">${[...mesVal, ...favPa].map(m=>`<div class="op det" ${m.sym?`data-go="#/titre/${encodeURIComponent(m.sym)}"`:""}>${logo(m.sym?m.sym.replace(/\.PA$/,""):"",m.nom,38)}<div class="mil"><div class="gras ellipse">${esc(m.nom)}${badgeNouv(m.nn)}</div>
+      <div class="petit doux ellipse">${m.der?`Dernière déclaration : ${esc(m.der.sens)} le ${dt(m.der.date_publication)} · ${m.na} achat${m.na>1?"s":""}, ${m.nv} vente${m.nv>1?"s":""} sur 1 an`:"Aucune déclaration de dirigeant sur 1 an"}</div></div><div class="droite petit pale">${coursDe(m.sym)}</div></div>`).join("")}</div>
+    <p class="note">Données AMF disponibles depuis le ${dt(D.amf.reduce((m,x)=>(x.date_publication||"9")<m?x.date_publication:m,"9999-12-31"),1)}. Source : déclarations des dirigeants publiées par l'AMF (actions uniquement, hors stock-options, actions gratuites et FCPE). « Éligibles PEA » = siège dans l'Espace économique européen d'après le code ISIN, à confirmer auprès de ton courtier. Les ETF du PEA (CW8, WPEA…) n'ont pas de dirigeants : aucune déclaration n'existe pour eux. Pour suivre une société, l'ajouter à <code>societes_fr_suivies</code> dans config.json ou mettre ★ sur sa fiche.</p>`;
+  document.querySelectorAll("[data-pj]").forEach(b=>b.onclick=()=>{ etat.periodePea=+b.dataset.pj; sauver(); vuePea(); });
+  $("#seulpea").onclick = () => { etat.seulPea = !seulPea; sauver(); vuePea(); };
+  brancherMaj();
+}
+
+function vueAlertes(){
+  const nouv = OPS.filter(x=>NOUV.has(x.id)).sort((a,b)=>(b.date_publication||"").localeCompare(a.date_publication||""));
+  const suivis = LISTE.filter(suivi);
+  const tkS = new Set([...fav.tk, ...cfg.tickers_suivis]);
+  const surListe = OPS.filter(x => suivi(PERS.get(x.cle)) || tkS.has(x.ticker) || (x.source==="amf" && cfg.societes_fr_suivies.some(s=>(x.actif||"").toUpperCase().includes(s))))
+    .filter(x=>!(x.source==="form4" && x.plan_10b5_1)).sort((a,b)=>(b.date_publication||"").localeCompare(a.date_publication||""));
+  const seuil = cfg.seuil_achat_marquant_usd;
+  const gros = OPS.filter(x=>x.source==="form4" && estA(x) && (x.valeur||0)>=seuil).sort((a,b)=>(b.date_publication||"").localeCompare(a.date_publication||"")).slice(0,10);
+  $("#page").innerHTML = entete("Alertes") +
+    `<p class="doux petit" style="margin-top:-8px">Collecte automatique chaque matin à 8 h 30, notification macOS pour ta liste. Dernière : ${new Date(D.maj).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})}.</p>
+    <div class="section"><h2>Nouveautés</h2><span class="doux petit">${nouv.length}</span></div>${nouv.slice(0,40).map(x=>ligneOp(x,true)).join("") || `<div class="carte vide">Rien de nouveau depuis la dernière collecte.</div>`}
+    <div class="section"><h2>Achats marquants d'initiés</h2></div>${gros.map(x=>ligneOp(x,true)).join("") || `<div class="carte vide">Aucun achat de plus de ${arg(seuil)}.</div>`}
+    <div class="section"><h2>Ma liste</h2><span class="doux petit">${suivis.length} pers. · ${tkS.size} titres</span></div>
+    <div class="puces" style="margin-bottom:12px">${[...tkS].map(t=>`<button class="pilule" data-go="#/titre/${encodeURIComponent(t)}">${esc(t)}</button>`).join("")}</div>
+    ${surListe.slice(0,40).map(x=>ligneOp(x,true)).join("") || `<div class="carte vide">Rien pour ta liste.</div>`}`;
+  brancherMaj();
+}
+
+function rendre(){
+  const [r, arg1] = routeActuelle().slice(2).split("/");
+  const a = arg1 ? decodeURIComponent(arg1) : "";
+  barre();
+  if(r==="p") vuePersonne(a);
+  else if(r==="op") vueOperation(a);
+  else if(r==="titre") vueTitre(a);
+  else if(r==="recherche") vueRecherche();
+  else if(r==="fonds") vueFonds(a);
+  else if(r==="alertes") vueAlertes();
+  else if(r==="pea") vuePea();
+  else if(r==="actifs") vueActifs(a);
+  else vueAccueil();
+  if(rendre.dernier!==routeActuelle()){ scrollTo(0,0); rendre.dernier=routeActuelle(); }
+}
+rendre();
+</script>
+</body>
+</html>

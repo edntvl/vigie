@@ -1,0 +1,10 @@
+# Liste blanche : seuls le code et la configuration publique vont sur GitHub.
+# Données personnelles (config_perso.json, CLAUDE.md, rapports, archives) et données collectées restent sur le Mac.
+/*
+!/.gitignore
+!/README.md
+!/collecte.py
+!/app.html
+!/config.json
+!/site_web.py
+!/.github/

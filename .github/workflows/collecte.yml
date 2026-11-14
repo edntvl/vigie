@@ -1,0 +1,70 @@
+name: Collecte quotidienne
+
+on:
+  schedule:
+    - cron: "30 6 * * *"   # 6 h 30 UTC = 7 h 30 en hiver, 8 h 30 en été (heure de Paris)
+  workflow_dispatch: {}    # bouton « Run workflow » pour lancer à la main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: collecte
+  cancel-in-progress: false
+
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer pypdf
+        run: pip install pypdf
+
+      - name: Reprendre le cache des documents déjà lus
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/cache
+            data/photos
+            data/donnees.json
+            data/vus.json
+          key: donnees-${{ github.run_id }}
+          restore-keys: donnees-
+
+      - name: Collecter les déclarations
+        run: python collecte.py
+
+      - name: Garder le cache pour demain
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/cache
+            data/photos
+            data/donnees.json
+            data/vus.json
+          key: donnees-${{ github.run_id }}
+
+      - name: Construire le site
+        run: python site_web.py
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Publier sur GitHub Pages
+        id: deploiement
+        uses: actions/deploy-pages@v4
