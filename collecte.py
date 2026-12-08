@@ -251,6 +251,14 @@ def analyser_form4(xml):
             "transactions": txs}
 
 
+def date_iso(txt):
+    """Date AAAA-MM-JJ sans fuseau horaire, ou « » si elle est illisible."""
+    try:
+        return date.fromisoformat((txt or "")[:10]).isoformat()
+    except ValueError:
+        return ""
+
+
 def form4_depot(cik, acc, doc_xml):
     cle = acc.replace("-", "")
     res = cache_lire("form4", cle)
@@ -258,6 +266,8 @@ def form4_depot(cik, acc, doc_xml):
         url = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{cle}/{doc_xml}"
         res = analyser_form4(get(url, sec=True))
         cache_ecrire("form4", cle, res)
+    for t in res["transactions"]:  # certains dépôts ajoutent un fuseau : « 2026-12-01-05:00 » -> 2026-12-01
+        t["date_op"] = date_iso(t["date_op"])
     return res
 
 
@@ -358,7 +368,7 @@ def collecter_form4():
                         continue
                     x = {**x, "date_publication": d, "date_verifiee": True}
                 if x.get("date_publication", "") >= LIMITE.isoformat():
-                    sortie.append(x)
+                    sortie.append({**x, "date_op": date_iso(x.get("date_op"))})
         except Exception:  # noqa: BLE001
             pass
     uniq = {}
@@ -697,7 +707,7 @@ def ajouter_performances(res):
         p_pub, d_pub = prix_au(c, x["date_publication"])
         if d_pub and (date.fromisoformat(d_pub) - date.fromisoformat(x["date_publication"])).days > 7:
             p_pub, d_pub = None, None  # pas de cours autour de la publication : ne rien inventer
-        d_op = x.get("date_op") or ""
+        d_op = date_iso(x.get("date_op"))  # une date mal écrite ne doit pas bloquer tous les cours
         douteuse = bool(d_op) and (d_op > x["date_publication"] or d_op < (date.fromisoformat(x["date_publication"]) - timedelta(days=3 * 365)).isoformat())
         if douteuse:
             x["date_a_verifier"] = True
